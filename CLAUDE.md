@@ -28,3 +28,13 @@ The version is part of the zip name (`Radiation_FX_Overhaul_by_Expand_<version>.
 
 ## Check in game
 After loading a save the log shows `[zzz_rad_geiger_overhaul]` lines saying what was patched.
+
+## Automatic tests
+Plan and what stays manual: `tests.md`. Suite: `tools\autotest\run.ps1 -Suite rad` (13 scenarios, ~6 min for two launches).
+- 2026-11-26, 2.1.2 (installed zip `Radiation_FX_Overhaul_by_Expand_2.1.2`, same files as `src`), profile `Claude Test`, save `claude_test`,
+  runs `20261126-140957` (basics) + `20261126-141057` (other 12): **13 PASS, 0 FAIL, 0 UNCLEAR**, 116 checks, 0 Lua errors, 0 FATAL.
+  Covered: hooks, defaults, MCM menu, eng/rus strings, DLTX, 4608-case tick matrix (gate x DAR x sources), external / zone click gates,
+  grain, SidHUD bar, icon modes, G_FLAT, tooltip modes, live MCM apply + delayed re-apply, no MCM, real dose with real sounds
+  (0 ticks without geiger, 9 in 27 updates with a charged one, 0 with an empty battery), DAR mode save/load. Found no mod bug.
+  Runner fix during the run (test bug, verified): a check text with "result" was counted as a RESULT line by run.ps1 (case-insensitive `-like`).
+- Not run in profile `G.A.M.M.A` yet. Not tested by Expand by ear/eye (see `tests.md`, "Not automated").
