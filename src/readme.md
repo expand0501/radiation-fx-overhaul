@@ -1,4 +1,4 @@
-**Radiation FX Overhaul by Expand 2.1.2**
+**Radiation FX Overhaul by Expand 2.1.3**
 
 For S.T.A.L.K.E.R. Anomaly G.A.M.M.A. Author: Expand
 

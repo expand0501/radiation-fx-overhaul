@@ -9,3 +9,4 @@ Earlier builds were named RadiationGeigerOverhaul_GAMMA (1.3.1, 1.3.2, 1.3.3, 1.
 - 2.1.1: robustness - wrapped HUD/tooltip/status-icon functions now return the original results; geiger tick skipped when there is no actor.
 - 2.1.2: fix - the clicks a radiation field plays itself (engine HUD zone list) were not gated: they played in DAR player contamination mode, with "Play for external radiation" off and with "Only with geiger in detector slot". They now follow the same rules as the other environment clicks (wraps _G.CZone_Touch, like Nitpickers GeigerHush).
   Tested automatically 2026-11-26 (profile Claude Test, runs 20261126-140957 + 20261126-141057): 13 of 13 scenarios PASS, no Lua errors.
+- 2.1.3: A discharged geiger counter no longer masks a charged counter elsewhere in the inventory. DAR simple mode restores the saved mode on first update and starts in contamination mode when the save has no valid stored mode.

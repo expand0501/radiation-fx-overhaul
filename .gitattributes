@@ -1,5 +1,8 @@
 # Text files: LF in the repo, CRLF on Windows checkout
 * text=auto
+src/gamedata/**/*.script text eol=crlf
+src/gamedata/**/*.ltx    text eol=crlf
+src/gamedata/**/*.xml    text eol=crlf
 
 # Game binaries: never touch
 *.dds  binary

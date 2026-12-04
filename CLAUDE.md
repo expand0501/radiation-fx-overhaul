@@ -28,6 +28,7 @@ The version is part of the zip name (`Radiation_FX_Overhaul_by_Expand_<version>.
 
 ## Check in game
 After loading a save the log shows `[zzz_rad_geiger_overhaul]` lines saying what was patched.
+For 2.1.3, see the duplicate-counter, DAR save-load, and performance checks in `tests.md`.
 
 ## Automatic tests
 Plan and what stays manual: `tests.md`. Suite: `tools\autotest\run.ps1 -Suite rad` (13 scenarios, ~6 min for two launches).

@@ -1,5 +1,5 @@
 --------------------------------------------------------------------------------
--- Radiation FX Overhaul by Expand  v2.1.2  (for G.A.M.M.A.)
+-- Radiation FX Overhaul by Expand  v2.1.3  (for G.A.M.M.A.)
 --
 -- Standalone, no other radiation mod required:
 -- 1. Geiger ticks only with a charged geiger counter anywhere in the inventory.
@@ -100,7 +100,19 @@ end
 local function scan_inventory()
 	local actor = db.actor
 	local obj = actor and actor:object(geiger_sec)
-	return obj and is_device_charged(obj, geiger_sec) or false
+	if not obj then return false end
+	if is_device_charged(obj, geiger_sec) then return true end
+
+	-- The section lookup returns one counter. A second one may still have charge.
+	local charged = false
+	actor:iterate_inventory(function(_, item)
+		if item and item:section() == geiger_sec and is_device_charged(item, geiger_sec) then
+			charged = true
+			return true
+		end
+		return false
+	end, nil)
+	return charged
 end
 
 -- public: true if the player carries a geiger counter with a charged battery
@@ -539,39 +551,42 @@ end
 -- or DAR is removed later.
 --------------------------------------------------------------------------------
 local saved_dar_env = nil
+local SAVE_VERSION = 1
 
 local function save_state(m_data)
 	if dar_installed() and item_device.dosimeter_env_rads_mode ~= nil then
-		m_data.rad_geiger_overhaul = m_data.rad_geiger_overhaul or {}
-		m_data.rad_geiger_overhaul.dar_env = item_device.dosimeter_env_rads_mode and true or false
+		m_data.rad_geiger_overhaul = {
+			version = SAVE_VERSION,
+			dar_env = item_device.dosimeter_env_rads_mode and true or false,
+		}
 	end
 end
 
 local function load_state(m_data)
 	saved_dar_env = nil -- never carry a mode over from a previously loaded save
 	local t = m_data.rad_geiger_overhaul
-	if t and t.dar_env ~= nil then
+	-- Unversioned 2.1.2 saves use the same boolean field.
+	if type(t) == "table" and type(t.dar_env) == "boolean" then
 		saved_dar_env = t.dar_env
 	end
 end
 
 local function restore_dar_mode()
-	if saved_dar_env ~= nil and dar_installed() and dar_simple_mode() then
-		item_device.dosimeter_env_rads_mode = saved_dar_env
+	if not (dar_installed() and dar_simple_mode()) then return end
+	-- DAR leaves the mode alone on first update in simple mode.
+	-- A save without a mode starts in contamination, the device's default.
+	item_device.dosimeter_env_rads_mode = saved_dar_env == true
+	if saved_dar_env ~= nil then
 		log("DAR dosimeter mode restored: %s", saved_dar_env and "environment" or "player contamination")
 	end
-	return true
 end
 
 local function actor_on_first_update()
 	apply_options()
+	restore_dar_mode()
 	invalidate_cache()
 	ppe_removed = false
 	remove_grain()
-	if saved_dar_env ~= nil and dar_installed() then
-		-- after DAR's own actor_on_first_update
-		CreateTimeEvent(MOD, "restore_dar_mode", 1, restore_dar_mode)
-	end
 end
 
 local function resolve_optional_mods()

@@ -1,5 +1,13 @@
 # Radiation FX Overhaul - automatic test plan
 
+### 2.1.3 regression checks
+
+- In `geiger_check`, carry two counters, discharge whichever the engine returns first, and keep the other charged. The inventory gate should pass with either counter charged and fail when both are empty. If the second counter never spawns, the duplicate test is inconclusive.
+- In `dar_save`, check both modes after an actual save and load. In DAR simple mode, load a save made without Radiation FX Overhaul and verify that first update selects contamination mode. Check that switching to DAR self-scan still leaves its mode under DAR's control. Without DAR or a pre-mod save, the corresponding check is inconclusive.
+- In a busy save with a large backpack, keep one discharged counter while sampling frame time and confirm that the charged-counter checks still use the existing half-second cache.
+
+### Test suite
+
 Runner: `tools\autotest\mod\gamedata\scripts\zzz_claude_autotest_rad.script`, `run.ps1 -Suite rad` (flag `-clauderad=`,
 log `claude_autotest_rad.log`). Tests the **installed zip unchanged**: the mod has no debug log, so its module locals
 (options, caches, `geiger_snd`, `mrandom`, `level_get_env_rads`, the `base_*` originals of each wrapper) are read and
