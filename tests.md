@@ -1,10 +1,11 @@
 # Radiation FX Overhaul - automatic test plan
 
-### 2.1.3 regression checks
+### 2.1.4 regression checks
 
-- In `geiger_check`, carry two counters, discharge whichever the engine returns first, and keep the other charged. The inventory gate should pass with either counter charged and fail when both are empty. If the second counter never spawns, the duplicate test is inconclusive.
-- In `dar_save`, check both modes after an actual save and load. In DAR simple mode, load a save made without Radiation FX Overhaul and verify that first update selects contamination mode. Check that switching to DAR self-scan still leaves its mode under DAR's control. Without DAR or a pre-mod save, the corresponding check is inconclusive.
-- In a busy save with a large backpack, keep one discharged counter while sampling frame time and confirm that the charged-counter checks still use the existing half-second cache.
+- In `geiger_check`, discharge the first counter the engine returns while another is charged. Check that the inventory gate and field debit select the charged one. Mute external clicks and check that field debits stop and manual readout debits still work. With both counters empty, repeated charge refreshes should reuse the same inventory list.
+- In a real field with two counters, test external clicks on/off, DAR contamination/environment and slot-only. Record alert sounds and battery condition with the charged counter in the backpack and in slot 9. Control for ordinary battery use by keeping the counter out of hand. A non-radiation anomaly should follow its usual rules. Hear the manual body-dose confirmation with external clicks off. Test panic clicks with the stock geiger requirement enabled.
+- In `dar_save`, check both modes after an actual save and load. With integration enabled, a pre-mod save starts in contamination mode. With integration off, loading takes no action on the DAR mode and saving creates no Radiation FX selection. In DAR self-scan mode, DAR controls the mode throughout. Missing DAR or a pre-mod save makes the relevant case inconclusive.
+- In a busy save with a large backpack, leave one discharged counter and sample frame time and inventory walks. After the first scan, polling charge alone should cause zero full inventory walks. Pick up or drop a counter, then recharge one without changing inventory.
 
 ### Test suite
 
@@ -18,11 +19,11 @@ geiger caches frozen where a scenario tests the gate and not the inventory scan.
 
 | Scenario | Setup | Proof |
 |---|---|---|
-| `basics` | none | version header 2.1.2; every hook reachable from its entry point (`actor_effects.Update_Rad`, `utils_obj.play_sound`, `_G.CZone_Touch`, SidHUD `Update`, UI Rework `SetStatDescr`/`FormatStatDescrLine`, `actor_status.prepare_indictors_list`, G_FLAT `eval_geiger_requirement`); "patched" log lines; geiger section = `devices.ltx`; DAR / Silent detection; defaults table = runner's; MCM menu ids/defaults; eng strings resolve, rus ids/cp1251; DLTX postprocess values 0; env formula on fixed inputs |
-| `geiger_check` | all geigers removed, one spawned | gate false without geiger; take / to slot / to ruck / drop callbacks invalidate the cache (frozen cache, only the callback can change it); charge rule (condition > `power_critical`) |
+| `basics` | none | version header matches the build; field battery, zone, actor effects, HUD, and tooltip hooks are reachable; "patched" log lines; geiger section from `devices.ltx`; DAR / Silent detection; defaults, MCM labels in both languages, DLTX and environment formula |
+| `geiger_check` | remove all geigers, then spawn one and eventually a duplicate | take, slot, ruck, and drop invalidations; charge rule; choice of battery for native and manual debits; zero inventory-list rebuilds between charge refreshes |
 | `ticks` | stubs | full matrix (geiger, slot, slot-only, DAR present / integration / simple mode / env mode, internal / external options, own dose, env radiation): tick or not and sound id equal the runner's rules; 2D flag; Silent Radiation present = no ticks |
 | `env` | stubs | arszi value used when a number, engine value when not, formula |
-| `external_clicks` | stub `base_play_sound` | geiger paths gated by the external rule, other paths and nil pass, all args and results passed through |
+| `external_clicks` | frozen charge results | shared gate for GAMMA panic clicks and native field alerts across the MCM and DAR mode matrix |
 | `zone_clicks` | stub `base_zone_touch` | radiation zones gated, other zones untouched, base `false` kept, extra results kept |
 | `grain` | stub ppe functions | off: removed once; on: added once, factor = max(dose, env) capped at 1, removed below 0.01; MCM off while active removes it |
 | `hud` | stubs | SidHUD bar set to 0 only without geiger, result returned; icon functor for modes 0-4 x geiger; `msv_allowed`; indicator functor; G_FLAT hook |

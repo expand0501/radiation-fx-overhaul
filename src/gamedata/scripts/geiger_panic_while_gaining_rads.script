@@ -1,0 +1,81 @@
+-- Compatibility replacement for GAMMA's "Geiger panic while gaining rads"
+-- by Scrunkly, also shipped in Jack Harris's Anti Lag.
+local EVENT_ID = "rad_geiger_overhaul_panic"
+local BURST = "burst"
+local RESET_MS = 5000
+local CLICKS_PER_MSV = 5
+local DOSE_SCALE = 3869
+local floor, random = math.floor, math.random
+local time_global = time_global
+
+local radiation_fields = {
+	zone_field_radioactive = true,
+	zone_field_radioactive_very_weak = true,
+	zone_field_radioactive_weak = true,
+	zone_field_radioactive_below_average = true,
+	zone_field_radioactive_average = true,
+	zone_field_radioactive_above_average = true,
+	zone_field_radioactive_strong = true,
+	zone_field_radioactive_lethal = true,
+	zone_radioactive = true,
+	zone_radioactive_very_weak = true,
+	zone_radioactive_weak = true,
+	zone_radioactive_below_average = true,
+	zone_radioactive_average = true,
+	zone_radioactive_above_average = true,
+	zone_radioactive_strong = true,
+	zone_radioactive_lethal = true,
+}
+
+local last_hit_time
+local previous_dose
+local clicks_left = 0
+
+local function play_pending_click()
+	local actor = db.actor
+	if clicks_left <= 0 or not (actor and actor:alive())
+			or not zzz_rad_geiger_overhaul.external_click_allowed() then
+		clicks_left = 0
+		return true
+	end
+	utils_obj.play_sound("detectors\\geiger_" .. random(8))
+	clicks_left = clicks_left - 1
+	return clicks_left == 0
+end
+
+local function actor_on_before_hit(hit)
+	local actor = db.actor
+	local source = hit and hit.draftsman
+	if not (actor and source) then return end
+	if not radiation_fields[source:section()] and load_var(actor, "grw_in_water") ~= true then
+		return
+	end
+
+	local now = time_global()
+	local dose = floor(DOSE_SCALE * actor.radiation)
+	local baseline = previous_dose
+	if not last_hit_time or now - last_hit_time > RESET_MS then
+		baseline = dose
+	end
+	previous_dose = dose
+	last_hit_time = now
+	clicks_left = (dose - baseline) * CLICKS_PER_MSV
+	if clicks_left > 0 and zzz_rad_geiger_overhaul.external_click_allowed() then
+		CreateTimeEvent(EVENT_ID, BURST, 0, play_pending_click)
+	else
+		clicks_left = 0
+	end
+end
+
+local function reset_burst()
+	last_hit_time = nil
+	previous_dose = nil
+	clicks_left = 0
+	RemoveTimeEvent(EVENT_ID, BURST)
+end
+
+function on_game_start()
+	RegisterScriptCallback("actor_on_before_hit", actor_on_before_hit)
+	RegisterScriptCallback("actor_on_first_update", reset_burst)
+	RegisterScriptCallback("actor_on_net_destroy", reset_burst)
+end

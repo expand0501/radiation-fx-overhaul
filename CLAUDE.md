@@ -6,6 +6,7 @@ Shipped readme: `src/readme.md` (all features, MCM options, compatibility).
 ## Files
 - `src/gamedata/scripts/zzz_rad_geiger_overhaul.script`: main logic (log tag `[zzz_rad_geiger_overhaul]`).
 - `src/gamedata/scripts/zzz_rad_geiger_overhaul_mcm.script`: MCM menu (tab without author name; credit on the page).
+- `src/gamedata/scripts/geiger_panic_while_gaining_rads.script`: compatibility replacement for the one-purpose GAMMA panic-click script in Scrunkly's Collection and Jack Harris's Anti Lag. Radiation FX needs higher MO2 priority than either copy.
 - `src/gamedata/configs/mod_system_zzzz_rad_geiger_overhaul_postprocess.ltx`: removes radiation grain/noise.
 - `src/gamedata/configs/text/{eng,rus}/ui_mcm_rad_geiger_overhaul.xml`: strings (rus = Windows-1251).
 
@@ -19,7 +20,7 @@ The version is part of the zip name (`Radiation_FX_Overhaul_by_Expand_<version>.
   G_FLAT's Msv Above Radiation Icon, G.A.M.M.A. Minimalist HUD, UI Rework G.A.M.M.A. Style.
 - Geiger ticks only with a geiger counter with a charged battery anywhere in the inventory.
   MCM "Radiation Geiger Sound Sources": internal / external / only in detector slot. "Only in hand" was dropped.
-- Optional DAR Dosimeter Enhanced integration (MCM toggle, no dependency); DAR mode saved in the mod's save data.
+- Optional DAR Dosimeter Enhanced integration (MCM toggle, no dependency); when enabled, the mod saves DAR's simple-mode selection.
 - No radiation grain (optional film grain in MCM, off by default).
 - HUD rad bar shows 0 without a charged geiger. HUD icon has 5 modes; inventory tooltip dose: always hidden or
   "???" without a charged geiger.
@@ -28,7 +29,7 @@ The version is part of the zip name (`Radiation_FX_Overhaul_by_Expand_<version>.
 
 ## Check in game
 After loading a save the log shows `[zzz_rad_geiger_overhaul]` lines saying what was patched.
-For 2.1.3, see the duplicate-counter, DAR save-load, and performance checks in `tests.md`.
+For 2.1.4, see the field battery, duplicate-counter, manual dosimeter, DAR save-load, and inventory checks in `tests.md`.
 
 ## Automatic tests
 Plan and what stays manual: `tests.md`. Suite: `tools\autotest\run.ps1 -Suite rad` (13 scenarios, ~6 min for two launches).

@@ -1,5 +1,5 @@
 --------------------------------------------------------------------------------
--- Radiation FX Overhaul by Expand  v2.1.3  (for G.A.M.M.A.)
+-- Radiation FX Overhaul by Expand  v2.1.4  (for G.A.M.M.A.)
 --
 -- Standalone, no other radiation mod required:
 -- 1. Geiger ticks only with a charged geiger counter anywhere in the inventory.
@@ -22,12 +22,9 @@
 --    environment clicks (DAR plays body clicks during the scan). The DAR
 --    mode is saved with the game.
 --
--- 7. Geiger clicks from other scripts played through utils_obj.play_sound
---    (GAMMA's "Geiger panic while gaining rads", Anti-lag's copy of it) count
---    as external radiation clicks: charged geiger required, detector slot
---    setting and external / DAR environment mode respected. The clicks each
---    radioactive field plays itself (engine HUD zone list, _G.CZone_Touch)
---    follow the same rules.
+-- 7. GAMMA's panic clicks and the engine's radiation field alerts follow the
+--    external sound settings. Manual dosimeter confirmations use the game's
+--    own key handler.
 --
 -- Optional compatibility (no dependency): DAR Dosimeter Enhanced, Radiation_Overhaul - Silent
 -- Radiation, G_FLAT's Msv Above Radiation Icon, Grain RGB & Psi Color Effects
@@ -82,6 +79,8 @@ end
 local CACHE_MS = 500
 local cache_value = false
 local cache_until = 0
+local carried_geigers = {}
+local inventory_dirty = true
 
 -- geiger section, resolved once (item_device.device_geiger if defined, like Anti-lag)
 local geiger_sec = "detector_geiger"
@@ -97,22 +96,29 @@ local function is_device_charged(obj, sec)
 	return obj:condition() > critical
 end
 
-local function scan_inventory()
-	local actor = db.actor
-	local obj = actor and actor:object(geiger_sec)
-	if not obj then return false end
-	if is_device_charged(obj, geiger_sec) then return true end
+local function collect_geiger(ids, item)
+	if item and item:section() == geiger_sec then
+		ids[#ids + 1] = item:id()
+	end
+	return false
+end
 
-	-- The section lookup returns one counter. A second one may still have charge.
-	local charged = false
-	actor:iterate_inventory(function(_, item)
-		if item and item:section() == geiger_sec and is_device_charged(item, geiger_sec) then
-			charged = true
-			return true
+local function find_charged_geiger(actor)
+	if inventory_dirty then
+		carried_geigers = {}
+		actor:iterate_inventory(collect_geiger, carried_geigers)
+		inventory_dirty = false
+	end
+	local actor_id = actor:id()
+	for i = 1, #carried_geigers do
+		local item = level.object_by_id(carried_geigers[i])
+		if item and item:section() == geiger_sec then
+			local owner = item:parent()
+			if owner and owner:id() == actor_id and is_device_charged(item, geiger_sec) then
+				return item
+			end
 		end
-		return false
-	end, nil)
-	return charged
+	end
 end
 
 -- public: true if the player carries a geiger counter with a charged battery
@@ -122,13 +128,21 @@ function has_charged_geiger()
 		return cache_value
 	end
 	cache_until = tg + CACHE_MS
-	cache_value = scan_inventory()
+	local actor = db.actor
+	cache_value = actor and find_charged_geiger(actor) ~= nil or false
 	return cache_value
 end
 
 local DETECTOR_SLOT = 9
 local slot_cache_value = false
 local slot_cache_until = 0
+
+local function charged_geiger_in_slot(actor)
+	local item = actor:item_in_slot(DETECTOR_SLOT)
+	if item and item:section() == geiger_sec and is_device_charged(item, geiger_sec) then
+		return item
+	end
+end
 
 -- true if a charged geiger counter is in the detector slot
 function has_charged_geiger_in_slot()
@@ -137,19 +151,27 @@ function has_charged_geiger_in_slot()
 		return slot_cache_value
 	end
 	slot_cache_until = tg + CACHE_MS
-	slot_cache_value = false
 	local actor = db.actor
-	local obj = actor and actor:item_in_slot(DETECTOR_SLOT)
-	if obj then
-		local sec = obj:section()
-		slot_cache_value = (sec == geiger_sec) and is_device_charged(obj, sec) or false
-	end
+	slot_cache_value = actor and charged_geiger_in_slot(actor) ~= nil or false
 	return slot_cache_value
 end
 
 local function invalidate_cache()
 	cache_until = 0
 	slot_cache_until = 0
+end
+
+local function geiger_inventory_changed(item)
+	if item and item:section() == geiger_sec then
+		inventory_dirty = true
+		invalidate_cache()
+	end
+end
+
+local function reset_geiger_cache()
+	carried_geigers = {}
+	inventory_dirty = true
+	invalidate_cache()
 end
 
 --------------------------------------------------------------------------------
@@ -293,33 +315,46 @@ local function patch_actor_effects()
 	log("actor_effects.Update_Rad patched (gated geiger ticks, no radiation grain)")
 end
 
--- Geiger clicks played by other scripts through utils_obj.play_sound
--- (e.g. "Geiger panic while gaining rads" from Scrunkly's Collection / Anti-lag):
--- treated as external radiation clicks and gated by the same rules.
-local function external_click_allowed()
+-- Used by the native zone gate and GAMMA's panic-click script.
+function external_click_allowed()
+	if not get_sound_sources() then return false end
 	if snd_slot_only then
-		if not has_charged_geiger_in_slot() then return false end
-	elseif not has_charged_geiger() then
-		return false
+		return has_charged_geiger_in_slot()
 	end
-	local play_external = get_sound_sources()
-	return play_external and true or false
+	return has_charged_geiger()
 end
 
-local function patch_play_sound()
-	if not (utils_obj and utils_obj.play_sound) then
-		log("utils_obj.play_sound not found - other geiger clicks not gated")
+-- Device event 1 is the geiger's native field alert. The stock handler
+-- calls this API with the first counter it finds, then uses its return
+-- value to decide whether the field may beep. Event 2 is the manual readout.
+local function patch_field_battery()
+	if not (item_device and type(item_device.drain_device_on_event) == "function") then
+		log("item_device.drain_device_on_event not found - field battery rule not installed")
 		return
 	end
-	local base_play_sound = utils_obj.play_sound
-	local sfind = string.find
-	utils_obj.play_sound = function(path, ...)
-		if type(path) == "string" and sfind(path, "^detectors[\\/]geiger_") and not external_click_allowed() then
-			return
+	local base_drain = item_device.drain_device_on_event
+	item_device.drain_device_on_event = function(item, sec, event, ...)
+		if event ~= 1 or not item or (sec or item:section()) ~= geiger_sec then
+			return base_drain(item, sec, event, ...)
 		end
-		return base_play_sound(path, ...)
+		local actor = db.actor
+		if not actor or not get_sound_sources() then return false end
+
+		-- Read the actual condition here since this event spends battery.
+		local charged
+		if snd_slot_only then
+			charged = charged_geiger_in_slot(actor)
+		elseif is_device_charged(item, geiger_sec) then
+			charged = item
+		else
+			charged = find_charged_geiger(actor)
+		end
+		if not charged then return false end
+		-- The final zone gate must see the device result for this event.
+		invalidate_cache()
+		return base_drain(charged, sec, event, ...)
 	end
-	log("utils_obj.play_sound patched (geiger clicks from other scripts need a charged geiger)")
+	log("geiger field battery rule patched")
 end
 
 -- Radiation field clicks: the engine's HUD zone list (UIHudStatesWnd) plays each
@@ -554,11 +589,14 @@ local saved_dar_env = nil
 local SAVE_VERSION = 1
 
 local function save_state(m_data)
-	if dar_installed() and item_device.dosimeter_env_rads_mode ~= nil then
+	if dar_integration and dar_installed() and dar_simple_mode() and item_device.dosimeter_env_rads_mode ~= nil then
 		m_data.rad_geiger_overhaul = {
 			version = SAVE_VERSION,
 			dar_env = item_device.dosimeter_env_rads_mode and true or false,
 		}
+	else
+		-- The save manager reuses the table populated on load.
+		m_data.rad_geiger_overhaul = nil
 	end
 end
 
@@ -572,7 +610,7 @@ local function load_state(m_data)
 end
 
 local function restore_dar_mode()
-	if not (dar_installed() and dar_simple_mode()) then return end
+	if not (dar_integration and dar_installed() and dar_simple_mode()) then return end
 	-- DAR leaves the mode alone on first update in simple mode.
 	-- A save without a mode starts in contamination, the device's default.
 	item_device.dosimeter_env_rads_mode = saved_dar_env == true
@@ -582,9 +620,9 @@ local function restore_dar_mode()
 end
 
 local function actor_on_first_update()
+	reset_geiger_cache()
 	apply_options()
 	restore_dar_mode()
-	invalidate_cache()
 	ppe_removed = false
 	remove_grain()
 end
@@ -609,7 +647,7 @@ end
 function on_game_start()
 	resolve_optional_mods()
 	patch_actor_effects()
-	patch_play_sound()
+	patch_field_battery()
 	patch_zone_touch()
 	patch_silent_radiation()
 	patch_sidhud()
@@ -620,8 +658,9 @@ function on_game_start()
 	RegisterScriptCallback("save_state", save_state)
 	RegisterScriptCallback("load_state", load_state)
 	RegisterScriptCallback("on_option_change", on_option_change)
-	RegisterScriptCallback("actor_on_item_take", invalidate_cache)
-	RegisterScriptCallback("actor_on_item_drop", invalidate_cache)
+	RegisterScriptCallback("actor_on_net_destroy", reset_geiger_cache)
+	RegisterScriptCallback("actor_on_item_take", geiger_inventory_changed)
+	RegisterScriptCallback("actor_on_item_drop", geiger_inventory_changed)
 	RegisterScriptCallback("actor_on_item_use", invalidate_cache)
 	RegisterScriptCallback("actor_item_to_slot", invalidate_cache)
 	RegisterScriptCallback("actor_item_to_ruck", invalidate_cache)

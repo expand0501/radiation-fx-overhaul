@@ -1,4 +1,4 @@
-**Radiation FX Overhaul by Expand 2.1.3**
+**Radiation FX Overhaul by Expand 2.1.4**
 
 For S.T.A.L.K.E.R. Anomaly G.A.M.M.A. Author: Expand
 
@@ -12,8 +12,8 @@ Standalone: needs no other radiation mod.
    - Only with geiger in detector slot (default off): the charged geiger must be in the detector slot (sound only)
    - DAR Dosimeter Enhanced integration (default on, used only if DAR is installed): overrides internal/external.
      Environment mode = environment clicks; contamination mode = body clicks; DAR self-scan mode = environment clicks (DAR plays body clicks during the self-scan).
-     The DAR dosimeter mode is saved with the game and restored on load (one value in this mod's save data; harmless if the mod or DAR is removed later).
-   Geiger clicks from other scripts (G.A.M.M.A.'s "Geiger panic while gaining rads" from Scrunkly's Collection, and Anti-lag's copy of it) count as external radiation clicks: they need a charged geiger counter, follow the detector slot setting, and play only with "Play for external radiation" on or in DAR's environment mode. The same goes for the clicks a radiation field plays itself when you walk into or near it.
+     When integration is on, DAR's simple-mode selection is saved and restored on load. Turning integration off gives DAR control of its selection and restores the internal/external checkboxes.
+   GAMMA's panic clicks while gaining dose and native field beeps follow the external click rules. Muting field beeps through these rules also prevents their battery drain. The manual dosimeter key still gives its usual confirmation.
 2. No radiation grain on screen (vanilla radiation effect and radioactive zone post-process).
    MCM "Film grain" (off by default): brings back the radiation film grain; its strength follows your own dose and the radiation around you. With Grain RGB & Psi Color Effects Remover installed the grain is invisible, because that mod blanks the effect.
 3. The HUD radiation bar (SidHUD bar from G.A.M.M.A. Minimalist HUD) shows 0 without a charged geiger counter.
@@ -33,7 +33,7 @@ Not touched: Wearable Devices, the dosimeter self-scan from DAR Dosimeter Enhanc
 **Compatibility**
 - Works with or without: DAR Dosimeter Enhanced, Grain RGB & Psi Color Effects Remover, G_FLAT's Msv Above Radiation Icon, G.A.M.M.A. Minimalist HUD, UI Rework G.A.M.M.A. Style.
 - Replaces "Radiation_Overhaul - Silent Radiation" and "No geiger sound in my head" (both can be disabled). If Silent Radiation stays enabled, its ticks also require a charged geiger.
-- Any MO2 position; file names are unique. No new game needed.
+- Give Radiation FX Overhaul higher MO2 priority than Scrunkly's Collection and Jack Harris's Anti Lag if present. It replaces their `geiger_panic_while_gaining_rads.script` so panic clicks use the same charged-counter rules as field beeps. No new game needed.
 
 **Check**
 After loading a save, the log (Anomaly\appdata\logs) shows lines starting with [zzz_rad_geiger_overhaul] saying what was patched.

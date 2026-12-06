@@ -65,7 +65,7 @@
 		<text>DAR Dosimeter Enhanced integration</text>
 	</string>
 	<string id="ui_mcm_rad_geiger_overhaul_dar_integration_desc">
-		<text>Only with DAR Dosimeter Enhanced installed. Overrides the internal/external checkboxes: environment mode = environment clicks, contamination mode = body clicks, self-scan mode = environment clicks (body clicks only during the self-scan). The dosimeter mode is saved with the game.</text>
+		<text>Only with DAR Dosimeter Enhanced installed. Overrides the internal/external checkboxes: environment mode = environment clicks, contamination mode = body clicks, self-scan mode = environment clicks (body clicks only during the self-scan). When enabled, the mod saves and restores the dosimeter selection in DAR simple mode.</text>
 	</string>
 	<string id="ui_mcm_rad_geiger_overhaul_author">
 		<text>Author: Expand</text>
