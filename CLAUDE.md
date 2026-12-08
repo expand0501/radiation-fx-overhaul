@@ -34,7 +34,7 @@ The version is part of the zip name (`Radiation_FX_Overhaul_by_Expand_<version>.
 
 ## Check in game
 After loading a save the log shows `[zzz_rad_geiger_overhaul]` lines saying what was patched.
-2.1.5 is not tested in game yet (see the release notes in `CHANGELOG.md`). For 2.1.4, see the field battery, duplicate-counter, manual dosimeter, DAR save-load, and inventory checks in `tests.md`.
+2.1.5 tested in game by Expand on 2026-12-09 and released (GitHub `v2.1.5`). For 2.1.4, see the field battery, duplicate-counter, manual dosimeter, DAR save-load, and inventory checks in `tests.md`.
 
 ## Automatic tests
 Plan and what stays manual: `tests.md`. Suite: `tools\autotest\run.ps1 -Suite rad` (13 scenarios, ~6 min for two launches).
