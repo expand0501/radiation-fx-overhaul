@@ -1,5 +1,5 @@
 --------------------------------------------------------------------------------
--- Radiation FX Overhaul by Expand  v2.1.4  (for G.A.M.M.A.)
+-- Radiation FX Overhaul by Expand  v2.1.5  (for G.A.M.M.A.)
 --
 -- Standalone, no other radiation mod required:
 -- 1. Geiger ticks only with a charged geiger counter anywhere in the inventory.
@@ -34,7 +34,9 @@
 local MOD = "zzz_rad_geiger_overhaul"
 local MCM_ID = "rad_geiger_overhaul"
 
--- defaults (used without MCM)
+-- defaults: the only source of default values (MCM "def" reads them through
+-- get_default; also used without MCM). get_default turns snd_internal off
+-- when GAMMA's geiger disabler is installed.
 local defaults = {
 	hud_icon_mode = 1,   -- 0 = hidden, 1 = shown, mSv only with charged geiger, 2 = shown, never mSv,
 	                     -- 3 = only with charged geiger (icon + mSv), hidden otherwise,
@@ -54,6 +56,28 @@ local snd_slot_only = defaults.snd_slot_only
 local dar_integration = defaults.dar_integration
 local film_grain = defaults.film_grain
 local tooltip_mode = defaults.tooltip_mode
+-- game option Options > Video > Player > "Radiation effect"; off = no ticks, no grain (as vanilla)
+local game_rad_effect = true
+
+-- GAMMA 0.9.6 (Oleh's Miscellaneous Sound Improvements) empties Update_Rad to
+-- remove the ticks for the player's own dose. Our Update_Rad replaces it, so
+-- that choice becomes our default; the MCM checkbox can turn them back on.
+-- Checked lazily: MCM may ask for defaults in the main menu, before on_game_start.
+local geiger_disabler = nil
+local function has_geiger_disabler()
+	if geiger_disabler == nil then
+		geiger_disabler = (actor_effects_geiger_disabler ~= nil)
+	end
+	return geiger_disabler
+end
+
+-- public: default value of an option (used by zzz_rad_geiger_overhaul_mcm)
+function get_default(key)
+	if key == "snd_internal" then
+		return not has_geiger_disabler()
+	end
+	return defaults[key]
+end
 
 local ENV_READING_SCALE = 2500 -- level.get_env_rads() -> dosimeter reading (same as DAR / Wearable Devices)
 local ENV_READING_MAX   = 200  -- reading at which ticks are at full rate
@@ -86,8 +110,8 @@ local inventory_dirty = true
 local geiger_sec = "detector_geiger"
 local function is_device_charged(obj, sec)
 	if item_device and item_device.is_device_charged then
-		local ok, res = pcall(item_device.is_device_charged, obj, sec)
-		if ok and res ~= nil then
+		local res = item_device.is_device_charged(obj, sec)
+		if res ~= nil then
 			return res and true or false
 		end
 	end
@@ -194,6 +218,9 @@ end
 local function refresh_dar_simple()
 	if not has_dar then dar_simple = false return end
 	local ok, v = pcall(item_geiger_mcm.get_config, "mode")
+	if not ok then
+		log("DAR simple mode not readable (%s) - assuming off", tostring(v))
+	end
 	dar_simple = ok and v and true or false
 end
 
@@ -242,7 +269,7 @@ end
 
 -- optional film grain: vanilla radiation.ppe, strength = max(own dose, surrounding radiation)
 local function update_grain(actor, env_intensity)
-	if not film_grain then
+	if not (film_grain and game_rad_effect) then
 		if grain_active or not ppe_removed then
 			remove_grain()
 			ppe_removed = true
@@ -261,19 +288,16 @@ local function update_grain(actor, env_intensity)
 	end
 end
 
-local geiger_snd = {}
-
+-- a new sound_object per tick (as vanilla), so a tick never cuts off the
+-- previous one of the same variant; at most one every 180 ms
 local function play_geiger_tick(actor, rad)
 	if actor and mrandom() < rad then
 		local snd_id = (rad > 0.5) and (mrandom() < rad / 1.3) and "click3" or mrandom(8)
-		local snd = geiger_snd[snd_id]
-		if not snd then
-			snd = sound_object("detectors\\geiger_" .. snd_id)
-			geiger_snd[snd_id] = snd
-		end
-		snd:play(actor, 0, S2D)
+		sound_object("detectors\\geiger_" .. snd_id):play(actor, 0, S2D)
 	end
 end
+
+local our_update_rad = nil
 
 local function patch_actor_effects()
 	if not (actor_effects and actor_effects.Update_Rad) then
@@ -282,16 +306,17 @@ local function patch_actor_effects()
 	end
 
 	-- called by actor_effects at the vanilla rate; replaces the vanilla
-	-- radiation screen effect and ticks
-	actor_effects.Update_Rad = function(actor)
+	-- radiation screen effect and ticks (and GAMMA 0.9.6's empty geiger
+	-- disabler, which loads earlier)
+	our_update_rad = function(actor)
 		-- surrounding radiation is computed at most once per update, only when needed
 		local env = nil
-		if film_grain then
+		if film_grain and game_rad_effect then
 			env = get_env_intensity()
 		end
 		update_grain(actor, env or 0)
 
-		if has_silent then
+		if has_silent or not game_rad_effect then
 			return
 		end
 		if snd_slot_only then
@@ -312,6 +337,7 @@ local function patch_actor_effects()
 			play_geiger_tick(actor, rad)
 		end
 	end
+	actor_effects.Update_Rad = our_update_rad
 	log("actor_effects.Update_Rad patched (gated geiger ticks, no radiation grain)")
 end
 
@@ -539,7 +565,7 @@ local function get_config(key)
 		local v = ui_mcm.get(MCM_ID .. "/" .. key)
 		if v ~= nil then return v end
 	end
-	return defaults[key]
+	return get_default(key)
 end
 
 local function apply_options()
@@ -549,15 +575,19 @@ local function apply_options()
 	snd_slot_only = get_config("snd_slot_only") and true or false
 	dar_integration = get_config("dar_integration") and true or false
 	refresh_dar_simple()
-	local grain_was = film_grain
+	local grain_was = film_grain and game_rad_effect
 	film_grain = get_config("film_grain") and true or false
-	if grain_was and not film_grain and db.actor then
+	game_rad_effect = not (ui_options and ui_options.get("video/player/radiation_effect") == false)
+	if grain_was and not (film_grain and game_rad_effect) and db.actor then
 		remove_grain()
 	end
 	tooltip_mode = tonumber(get_config("tooltip_mode")) or defaults.tooltip_mode
 	local hud = actor_status and actor_status.HUD
 	if hud and hud.Update then
-		pcall(hud.Update, hud, true)
+		local ok, err = pcall(hud.Update, hud, true)
+		if not ok then
+			log("HUD refresh after option change failed: %s", tostring(err))
+		end
 	end
 end
 
@@ -625,6 +655,9 @@ local function actor_on_first_update()
 	restore_dar_mode()
 	ppe_removed = false
 	remove_grain()
+	if our_update_rad and actor_effects and actor_effects.Update_Rad ~= our_update_rad then
+		log("actor_effects.Update_Rad was replaced by another mod after this one - geiger ticks follow that mod")
+	end
 end
 
 local function resolve_optional_mods()
@@ -634,8 +667,16 @@ local function resolve_optional_mods()
 	end)
 	if ok and sec and sec ~= "" then
 		geiger_sec = sec
-	elseif item_device and item_device.device_geiger then
-		geiger_sec = item_device.device_geiger
+	else
+		if not ok then
+			log("devices.ltx geiger setting not readable (%s) - using fallback", tostring(sec))
+		end
+		if item_device and item_device.device_geiger then
+			geiger_sec = item_device.device_geiger
+		end
+	end
+	if has_geiger_disabler() then
+		log("GAMMA geiger disabler found - internal radiation ticks default to off")
 	end
 	has_dar = (item_geiger_mcm and item_geiger_mcm.get_config and item_device) and true or false
 	has_silent = (geiger_overhaul and geiger_overhaul.check_geiger) and true or false

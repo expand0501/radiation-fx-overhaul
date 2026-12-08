@@ -47,7 +47,7 @@
 		<text>Щелчки от внутреннего облучения</text>
 	</string>
 	<string id="ui_mcm_rad_geiger_overhaul_snd_internal_desc">
-		<text>Щелчки дозиметра от собственного облучения (доза в организме).</text>
+		<text>Щелчки дозиметра от собственного облучения (доза в организме). По умолчанию выключено, если установлен отключатель щелчков из GAMMA (Oleh's Miscellaneous Sound Improvements, GAMMA 0.9.6).</text>
 	</string>
 	<string id="ui_mcm_rad_geiger_overhaul_snd_external">
 		<text>Щелчки от внешней радиации</text>

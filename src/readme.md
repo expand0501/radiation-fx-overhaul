@@ -1,4 +1,4 @@
-**Radiation FX Overhaul by Expand 2.1.4**
+**Radiation FX Overhaul by Expand 2.1.5**
 
 For S.T.A.L.K.E.R. Anomaly G.A.M.M.A. Author: Expand
 
@@ -7,12 +7,13 @@ Standalone: needs no other radiation mod.
 **What it does**
 1. Geiger ticks play only when you carry a geiger counter (anywhere in the inventory) whose battery has charge. Without one there are no clicks, even when irradiated (replaces "No geiger sound in my head").
    Radiation Geiger Sound Sources (MCM):
-   - Play for internal radiation (default on): clicks for your own dose
+   - Play for internal radiation (default on; default off when GAMMA 0.9.6's geiger disabler from Oleh's Miscellaneous Sound Improvements is installed, because this mod takes over the function that mod empties): clicks for your own dose
    - Play for external radiation (default on): clicks while you stand in a radiation field
    - Only with geiger in detector slot (default off): the charged geiger must be in the detector slot (sound only)
    - DAR Dosimeter Enhanced integration (default on, used only if DAR is installed): overrides internal/external.
      Environment mode = environment clicks; contamination mode = body clicks; DAR self-scan mode = environment clicks (DAR plays body clicks during the self-scan).
      When integration is on, DAR's simple-mode selection is saved and restored on load. Turning integration off gives DAR control of its selection and restores the internal/external checkboxes.
+   The game's own option Options > Video > Player > "Radiation effect" still works as in vanilla: turned off, there are no geiger ticks and no film grain.
    GAMMA's panic clicks while gaining dose and native field beeps follow the external click rules. Muting field beeps through these rules also prevents their battery drain. The manual dosimeter key still gives its usual confirmation.
 2. No radiation grain on screen (vanilla radiation effect and radioactive zone post-process).
    MCM "Film grain" (off by default): brings back the radiation film grain; its strength follows your own dose and the radiation around you. With Grain RGB & Psi Color Effects Remover installed the grain is invisible, because that mod blanks the effect.

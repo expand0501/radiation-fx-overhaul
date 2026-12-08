@@ -47,7 +47,7 @@
 		<text>Play for internal radiation</text>
 	</string>
 	<string id="ui_mcm_rad_geiger_overhaul_snd_internal_desc">
-		<text>Geiger clicks for your own irradiation (dose in the body).</text>
+		<text>Geiger clicks for your own irradiation (dose in the body). Off by default when GAMMA's geiger disabler (Oleh's Miscellaneous Sound Improvements, GAMMA 0.9.6) is installed.</text>
 	</string>
 	<string id="ui_mcm_rad_geiger_overhaul_snd_external">
 		<text>Play for external radiation</text>

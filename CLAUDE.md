@@ -24,12 +24,17 @@ The version is part of the zip name (`Radiation_FX_Overhaul_by_Expand_<version>.
 - No radiation grain (optional film grain in MCM, off by default).
 - HUD rad bar shows 0 without a charged geiger. HUD icon has 5 modes; inventory tooltip dose: always hidden or
   "???" without a charged geiger.
+- GAMMA 0.9.6 (`dev2`) adds Oleh's `actor_effects_geiger_disabler.script` (empty `Update_Rad`, loads before us).
+  Our `Update_Rad` still wins; with the disabler present `snd_internal` defaults to off (`get_default`, read lazily
+  because MCM may build its menu before `on_game_start`). A saved MCM value and DAR's contamination mode still win.
+- Vanilla option `video/player/radiation_effect` off = no ticks and no film grain (as vanilla `Update_Rad`).
+- MCM `def` values come from `zzz_rad_geiger_overhaul.get_default` (one defaults table).
 - Not touched: Wearable Devices radiation displays, DAR self-scan, item stats (smokes/drinks).
 - Campfire regen from Silent Radiation is intentionally gone (separate mod later, see ROADMAP.md).
 
 ## Check in game
 After loading a save the log shows `[zzz_rad_geiger_overhaul]` lines saying what was patched.
-For 2.1.4, see the field battery, duplicate-counter, manual dosimeter, DAR save-load, and inventory checks in `tests.md`.
+2.1.5 is not tested in game yet (see the release notes in `CHANGELOG.md`). For 2.1.4, see the field battery, duplicate-counter, manual dosimeter, DAR save-load, and inventory checks in `tests.md`.
 
 ## Automatic tests
 Plan and what stays manual: `tests.md`. Suite: `tools\autotest\run.ps1 -Suite rad` (13 scenarios, ~6 min for two launches).
