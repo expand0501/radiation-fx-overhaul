@@ -25,8 +25,8 @@ geiger caches frozen where a scenario tests the gate and not the inventory scan.
 | `env` | stubs | arszi value used when a number, engine value when not, formula |
 | `external_clicks` | frozen charge results | shared gate for GAMMA panic clicks and native field alerts across the MCM and DAR mode matrix |
 | `zone_clicks` | stub `base_zone_touch` | radiation zones gated, other zones untouched, base `false` kept, extra results kept |
-| `grain` | stub ppe functions | off: removed once; on: added once, factor = max(dose, env) capped at 1, removed below 0.01; MCM off while active removes it |
-| `hud` | stubs | SidHUD bar set to 0 only without geiger, result returned; icon functor for modes 0-4 x geiger; `msv_allowed`; indicator functor; G_FLAT hook |
+| `grain` | stub ppe functions | off: removed once; on: added once, factor = max(dose, half the env level) capped at 1, removed below 0.01; MCM off while active removes it |
+| `hud` | stubs | SidHUD bar set to 0 only without geiger, result returned; icon functor and `msv_allowed` for all 16 checkbox combinations x geiger none / backpack / slot; color stages; indicator functor; G_FLAT hook |
 | `tooltip` | stub `base_set` | modes 0/1 x geiger: real dose / "???" / rate only; other stats and other lines untouched; flag reset after a call and after an error |
 | `options_live` | MCM in memory | every option applied live; delayed re-apply (0.2 s) picks up a later value; invalid list values fall back to defaults; DAR simple mode refreshed |
 | `no_mcm` | every MCM value missing | mod defaults |
@@ -37,6 +37,8 @@ UNCLEAR: DAR not installed (`dar_save`, DAR rows), SidHUD / UI Rework / G_FLAT m
 `on_game_start` not captured (runner started after the mod).
 
 ## Not automated (for Expand)
+- Panic clicks (2.2.0): weak and strong fields sound different; clicks stop right after leaving the field.
+- Only `detector_geiger2` carried (fatal-error mod): field beeps, clicks, HUD bar, icon conditions.
 - How the clicks sound (volume, 2D in the head, rate in a real radiation field).
 - Real radiation fields: zone clicks heard / silent per mode (gate is tested with a stub base).
 - Film grain look; no grain with the default settings.

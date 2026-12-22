@@ -1,5 +1,5 @@
 --------------------------------------------------------------------------------
--- Radiation FX Overhaul by Expand  v2.1.5  (for G.A.M.M.A.)
+-- Radiation FX Overhaul by Expand  v2.2.0  (for G.A.M.M.A.)
 --
 -- Standalone, no other radiation mod required:
 -- 1. Geiger ticks only with a charged geiger counter anywhere in the inventory.
@@ -12,9 +12,9 @@
 --    charged geiger counter.
 -- 4. Inventory radiation tooltip (UI Rework): exact mSv dose removed always,
 --    or shown as "???" only without a charged geiger counter (MCM).
--- 5. HUD radiation status icon (MCM): hidden / shown with mSv only when a
---    charged geiger is carried (G_FLAT's Msv Above Radiation Icon) / shown
---    without mSv / shown with mSv only with a charged geiger, hidden otherwise.
+-- 5. HUD radiation status icon (MCM checkboxes): shown or not; only with a
+--    charged geiger in the inventory; only with one in the detector slot; mSv
+--    above it (G_FLAT's Msv Above Radiation Icon) with a charged geiger.
 --
 -- 6. Geiger sound sources (MCM): internal / external radiation, detector slot
 --    only. Optional DAR Dosimeter Enhanced integration: environment mode =
@@ -38,9 +38,10 @@ local MCM_ID = "rad_geiger_overhaul"
 -- get_default; also used without MCM). get_default turns snd_internal off
 -- when GAMMA's geiger disabler is installed.
 local defaults = {
-	hud_icon_mode = 1,   -- 0 = hidden, 1 = shown, mSv only with charged geiger, 2 = shown, never mSv,
-	                     -- 3 = only with charged geiger (icon + mSv), hidden otherwise,
-	                     -- 4 = only with charged geiger, never mSv
+	hud_icon_show   = true,  -- HUD radiation icon; the two conditions below must both be met when on
+	hud_icon_geiger = false, -- only with a charged geiger in the inventory
+	hud_icon_slot   = false, -- only with a charged geiger in the detector slot
+	hud_icon_msv    = true,  -- mSv above the visible icon, only with a charged geiger in the inventory
 	snd_internal  = true,  -- geiger ticks for the player's own irradiation
 	snd_external  = true,  -- geiger ticks for surrounding (environment) radiation
 	snd_slot_only = false, -- ticks only when the charged geiger is in the detector slot
@@ -49,7 +50,10 @@ local defaults = {
 	tooltip_mode  = 1     -- inventory tooltip dose: 0 = never shown, 1 = real value only with charged geiger ("???" without)
 }
 
-local hud_icon_mode = defaults.hud_icon_mode
+local hud_icon_show = defaults.hud_icon_show
+local hud_icon_geiger = defaults.hud_icon_geiger
+local hud_icon_slot = defaults.hud_icon_slot
+local hud_icon_msv = defaults.hud_icon_msv
 local snd_internal = defaults.snd_internal
 local snd_external = defaults.snd_external
 local snd_slot_only = defaults.snd_slot_only
@@ -82,6 +86,7 @@ end
 local ENV_READING_SCALE = 2500 -- level.get_env_rads() -> dosimeter reading (same as DAR / Wearable Devices)
 local ENV_READING_MAX   = 200  -- reading at which ticks are at full rate
 local ENV_MIN_CHANCE    = 0.15 -- tick chance at the edge of a radiation field
+local GRAIN_ENV_SCALE   = 0.5  -- film grain from a field at full reading (own dose counts in full)
 
 -- cached globals (upvalues instead of global/table lookups in hot paths)
 local mmax, mmin, mrandom = math.max, math.min, math.random
@@ -108,6 +113,9 @@ local inventory_dirty = true
 
 -- geiger section, resolved once (item_device.device_geiger if defined, like Anti-lag)
 local geiger_sec = "detector_geiger"
+-- upgraded dosimeter of the fatal-error mod; the game's own code knows only geiger_sec
+local UPGRADED_GEIGER = "detector_geiger2"
+local geiger_secs = { [geiger_sec] = true } -- every section that counts as a geiger counter
 local function is_device_charged(obj, sec)
 	if item_device and item_device.is_device_charged then
 		local res = item_device.is_device_charged(obj, sec)
@@ -121,7 +129,7 @@ local function is_device_charged(obj, sec)
 end
 
 local function collect_geiger(ids, item)
-	if item and item:section() == geiger_sec then
+	if item and geiger_secs[item:section()] then
 		ids[#ids + 1] = item:id()
 	end
 	return false
@@ -136,9 +144,10 @@ local function find_charged_geiger(actor)
 	local actor_id = actor:id()
 	for i = 1, #carried_geigers do
 		local item = level.object_by_id(carried_geigers[i])
-		if item and item:section() == geiger_sec then
+		local sec = item and item:section()
+		if sec and geiger_secs[sec] then
 			local owner = item:parent()
-			if owner and owner:id() == actor_id and is_device_charged(item, geiger_sec) then
+			if owner and owner:id() == actor_id and is_device_charged(item, sec) then
 				return item
 			end
 		end
@@ -163,7 +172,8 @@ local slot_cache_until = 0
 
 local function charged_geiger_in_slot(actor)
 	local item = actor:item_in_slot(DETECTOR_SLOT)
-	if item and item:section() == geiger_sec and is_device_charged(item, geiger_sec) then
+	local sec = item and item:section()
+	if sec and geiger_secs[sec] and is_device_charged(item, sec) then
 		return item
 	end
 end
@@ -186,7 +196,7 @@ local function invalidate_cache()
 end
 
 local function geiger_inventory_changed(item)
-	if item and item:section() == geiger_sec then
+	if item and geiger_secs[item:section()] then
 		inventory_dirty = true
 		invalidate_cache()
 	end
@@ -246,7 +256,8 @@ end
 --------------------------------------------------------------------------------
 -- Geiger ticks + no radiation grain (vanilla actor_effects.Update_Rad)
 --------------------------------------------------------------------------------
-local function get_env_intensity()
+-- surrounding radiation, 0..1 (1 = reading at which ticks are at full rate)
+local function get_env_level()
 	local env = has_arszi_rad and arszi_radiation.environmental_radiation
 	if type(env) ~= "number" then
 		env = level_get_env_rads() or 0
@@ -254,8 +265,7 @@ local function get_env_intensity()
 	if env <= 0 then
 		return 0
 	end
-	local reading = env * ENV_READING_SCALE
-	return mmax(ENV_MIN_CHANCE, mmin(1, reading / ENV_READING_MAX))
+	return mmin(1, env * ENV_READING_SCALE / ENV_READING_MAX)
 end
 
 local ppe_removed = false
@@ -267,8 +277,8 @@ local function remove_grain()
 	grain_active = false
 end
 
--- optional film grain: vanilla radiation.ppe, strength = max(own dose, surrounding radiation)
-local function update_grain(actor, env_intensity)
+-- optional film grain: vanilla radiation.ppe, strength = max(own dose, half the surrounding radiation level)
+local function update_grain(actor, env_level)
 	if not (film_grain and game_rad_effect) then
 		if grain_active or not ppe_removed then
 			remove_grain()
@@ -276,7 +286,7 @@ local function update_grain(actor, env_intensity)
 		end
 		return
 	end
-	local factor = mmax(actor and actor.radiation or 0, env_intensity)
+	local factor = mmax(actor and actor.radiation or 0, env_level * GRAIN_ENV_SCALE)
 	if factor > GRAIN_MIN_FACTOR then
 		if not grain_active then
 			level_add_ppe("radiation.ppe", 2020, true)
@@ -312,7 +322,7 @@ local function patch_actor_effects()
 		-- surrounding radiation is computed at most once per update, only when needed
 		local env = nil
 		if film_grain and game_rad_effect then
-			env = get_env_intensity()
+			env = get_env_level()
 		end
 		update_grain(actor, env or 0)
 
@@ -331,7 +341,10 @@ local function patch_actor_effects()
 			rad = actor and actor.radiation or 0
 		end
 		if play_external then
-			rad = mmax(rad, env or get_env_intensity())
+			env = env or get_env_level()
+			if env > 0 then
+				rad = mmax(rad, env, ENV_MIN_CHANCE)
+			end
 		end
 		if rad > 0 then
 			play_geiger_tick(actor, rad)
@@ -360,7 +373,7 @@ local function patch_field_battery()
 	end
 	local base_drain = item_device.drain_device_on_event
 	item_device.drain_device_on_event = function(item, sec, event, ...)
-		if event ~= 1 or not item or (sec or item:section()) ~= geiger_sec then
+		if event ~= 1 or not item or not geiger_secs[sec or item:section()] then
 			return base_drain(item, sec, event, ...)
 		end
 		local actor = db.actor
@@ -370,7 +383,7 @@ local function patch_field_battery()
 		local charged
 		if snd_slot_only then
 			charged = charged_geiger_in_slot(actor)
-		elseif is_device_charged(item, geiger_sec) then
+		elseif is_device_charged(item, item:section()) then
 			charged = item
 		else
 			charged = find_charged_geiger(actor)
@@ -378,7 +391,7 @@ local function patch_field_battery()
 		if not charged then return false end
 		-- The final zone gate must see the device result for this event.
 		invalidate_cache()
-		return base_drain(charged, sec, event, ...)
+		return base_drain(charged, charged:section(), event, ...)
 	end
 	log("geiger field battery rule patched")
 end
@@ -407,6 +420,25 @@ local function gate_zone_touch(obj, allowed, ...)
 	return allowed, ...
 end
 
+local function restore_geiger_section(stock, ...)
+	item_device.device_geiger = stock
+	return ...
+end
+
+-- item_device looks only for its device_geiger section and mutes the field when
+-- the player has none: name the upgraded dosimeter there for this one call when
+-- it is the only counter carried.
+local function call_zone_touch(base, obj, ...)
+	local actor = db.actor
+	if not (geiger_secs[UPGRADED_GEIGER] and item_device and actor and obj and is_rad_zone(obj))
+			or actor:object(geiger_sec) or not actor:object(UPGRADED_GEIGER) then
+		return base(obj, ...)
+	end
+	local stock = item_device.device_geiger
+	item_device.device_geiger = UPGRADED_GEIGER
+	return restore_geiger_section(stock, base(obj, ...))
+end
+
 local zone_touch_patched = false
 local function patch_zone_touch()
 	if zone_touch_patched then return end
@@ -416,7 +448,7 @@ local function patch_zone_touch()
 		return
 	end
 	_G.CZone_Touch = function(obj, ...)
-		return gate_zone_touch(obj, base_zone_touch(obj, ...))
+		return gate_zone_touch(obj, call_zone_touch(base_zone_touch, obj, ...))
 	end
 	zone_touch_patched = true
 	log("CZone_Touch patched (radiation field clicks follow the environment click rules)")
@@ -499,20 +531,33 @@ end
 --------------------------------------------------------------------------------
 local saved_rad_indicator = nil
 
--- functor for the Radiation indicator: 0 = not shown
+-- icon color stages by dose, set to GAMMA's radiation damage: coughing from
+-- 350 mSv, clear health loss from 1000, death within half a minute from 2000
+local MSV_PER_RADIATION = 3870 -- actor.radiation (0..1) -> mSv, as the dosimeter shows it
+local STAGE_2 = 350 / MSV_PER_RADIATION
+local STAGE_3 = 1000 / MSV_PER_RADIATION
+local STAGE_4 = 2000 / MSV_PER_RADIATION
+
+-- every condition switched on in MCM must be met
+local function icon_allowed()
+	return hud_icon_show
+		and (not hud_icon_geiger or has_charged_geiger())
+		and (not hud_icon_slot or has_charged_geiger_in_slot())
+end
+
+-- functor for the Radiation indicator: 0 = not shown, 1-4 = color stage
 function get_radiation_indicator()
-	if hud_icon_mode == 0 then
+	local actor = db.actor
+	local rad = actor and actor.radiation or 0
+	if rad <= 0 or not icon_allowed() then
 		return 0
 	end
-	if (hud_icon_mode == 3 or hud_icon_mode == 4) and not has_charged_geiger() then
-		return 0
-	end
-	return actor_status.get_radiation(true)
+	return (rad >= STAGE_4 and 4) or (rad >= STAGE_3 and 3) or (rad >= STAGE_2 and 2) or 1
 end
 
 -- G_FLAT's "Msv Above Radiation Icon": number only with a charged geiger
 function msv_allowed()
-	return (hud_icon_mode == 1 or hud_icon_mode == 3) and has_charged_geiger()
+	return hud_icon_msv and has_charged_geiger() and icon_allowed()
 end
 
 local function default_rad_indicator()
@@ -569,7 +614,10 @@ local function get_config(key)
 end
 
 local function apply_options()
-	hud_icon_mode = tonumber(get_config("hud_icon_mode")) or defaults.hud_icon_mode
+	hud_icon_show = get_config("hud_icon_show") and true or false
+	hud_icon_geiger = get_config("hud_icon_geiger") and true or false
+	hud_icon_slot = get_config("hud_icon_slot") and true or false
+	hud_icon_msv = get_config("hud_icon_msv") and true or false
 	snd_internal = get_config("snd_internal") and true or false
 	snd_external = get_config("snd_external") and true or false
 	snd_slot_only = get_config("snd_slot_only") and true or false
@@ -674,6 +722,11 @@ local function resolve_optional_mods()
 		if item_device and item_device.device_geiger then
 			geiger_sec = item_device.device_geiger
 		end
+	end
+	geiger_secs = { [geiger_sec] = true }
+	if ini_sys:section_exist(UPGRADED_GEIGER) then
+		geiger_secs[UPGRADED_GEIGER] = true
+		log("upgraded dosimeter found - %s counts as a geiger counter", UPGRADED_GEIGER)
 	end
 	if has_geiger_disabler() then
 		log("GAMMA geiger disabler found - internal radiation ticks default to off")

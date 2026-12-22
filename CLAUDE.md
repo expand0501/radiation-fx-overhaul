@@ -19,10 +19,17 @@ The version is part of the zip name (`Radiation_FX_Overhaul_by_Expand_<version>.
   Must work with or without: Grain RGB & Psi Color Effects Remover, DAR Dosimeter Enhanced,
   G_FLAT's Msv Above Radiation Icon, G.A.M.M.A. Minimalist HUD, UI Rework G.A.M.M.A. Style.
 - Geiger ticks only with a geiger counter with a charged battery anywhere in the inventory.
-  MCM "Radiation Geiger Sound Sources": internal / external / only in detector slot. "Only in hand" was dropped.
+  MCM "Geiger clicks": DAR integration / internal / external / only in detector slot. "Only in hand" was dropped.
 - Optional DAR Dosimeter Enhanced integration (MCM toggle, no dependency); when enabled, the mod saves DAR's simple-mode selection.
 - No radiation grain (optional film grain in MCM, off by default).
-- HUD rad bar shows 0 without a charged geiger. HUD icon has 5 modes; inventory tooltip dose: always hidden or
+- HUD icon (2.2.0): checkboxes `hud_icon_show` / `_geiger` / `_slot` / `_msv`; all ticked conditions must be met (AND), slot is
+  stricter than inventory, mSv also needs a charged geiger. The old `hud_icon_mode` value is not migrated. Color stages
+  350 / 1000 / 2000 mSv (fixed; GAMMA damage: `grok_progressive_rad_damages.script`).
+- Panic clicks: 0.1 per mSv, 66 ms gap (fixed). GAMMA's 5 per mSv gave one click per frame in almost any field.
+- Film grain: fields at half strength, no minimum (the 15 % minimum is for ticks only).
+- `detector_geiger2` (fatal-error mod) counts as a geiger. For the native field beep `item_device.device_geiger` is
+  swapped during the `CZone_Touch` call when it is the only counter; the manual dosimeter key still ignores it.
+- HUD rad bar shows 0 without a charged geiger. Inventory tooltip dose: always hidden or
   "???" without a charged geiger.
 - GAMMA 0.9.6 (`dev2`) adds Oleh's `actor_effects_geiger_disabler.script` (empty `Update_Rad`, loads before us).
   Our `Update_Rad` still wins; with the disabler present `snd_internal` defaults to off (`get_default`, read lazily
@@ -44,4 +51,5 @@ Plan and what stays manual: `tests.md`. Suite: `tools\autotest\run.ps1 -Suite ra
   grain, SidHUD bar, icon modes, G_FLAT, tooltip modes, live MCM apply + delayed re-apply, no MCM, real dose with real sounds
   (0 ticks without geiger, 9 in 27 updates with a charged one, 0 with an empty battery), DAR mode save/load. Found no mod bug.
   Runner fix during the run (test bug, verified): a check text with "result" was counted as a RESULT line by run.ps1 (case-insensitive `-like`).
+- 2.2.0: runner updated (icon checkboxes, color stages, grain, defaults); not run yet. Panic click rate has no scenario.
 - Not run in profile `G.A.M.M.A` yet. Not tested by Expand by ear/eye (see `tests.md`, "Not automated").

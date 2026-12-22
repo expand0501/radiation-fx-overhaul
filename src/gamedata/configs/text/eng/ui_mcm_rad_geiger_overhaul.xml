@@ -10,24 +10,6 @@
 	<string id="ui_mcm_rad_geiger_overhaul_desc">
 		<text>Geiger ticks and the HUD radiation bar work only with a charged geiger counter in your inventory. No radiation grain (optional film grain below). The inventory tooltip hides the exact dose (MCM option).</text>
 	</string>
-	<string id="ui_mcm_rad_geiger_overhaul_hud_icon_mode">
-		<text>HUD radiation status icon</text>
-	</string>
-	<string id="ui_mcm_rad_geiger_overhaul_hud_icon_mode_desc">
-		<text>Hidden: no radiation icon on the HUD. Shown, mSv with geiger: the icon changes color with exposure; the mSv value above it appears only while you carry a charged geiger counter. Shown, no mSv: icon without the value. Only with geiger: no icon without a charged geiger counter; with one, icon and mSv value. Only with geiger, no mSv: icon only with a charged geiger counter, never the value.</text>
-	</string>
-	<string id="ui_mcm_lst_rad_geiger_overhaul_icon_hidden">
-		<text>Hidden</text>
-	</string>
-	<string id="ui_mcm_lst_rad_geiger_overhaul_icon_msv_geiger">
-		<text>Shown, mSv with geiger</text>
-	</string>
-	<string id="ui_mcm_lst_rad_geiger_overhaul_icon_no_msv">
-		<text>Shown, no mSv</text>
-	</string>
-	<string id="ui_mcm_lst_rad_geiger_overhaul_icon_geiger_only">
-		<text>Only with geiger</text>
-	</string>
 	<string id="ui_mcm_rad_geiger_overhaul_tooltip_mode">
 		<text>Inventory radiation tooltip</text>
 	</string>
@@ -41,19 +23,19 @@
 		<text>Shown with geiger</text>
 	</string>
 	<string id="ui_mcm_rad_geiger_overhaul_sources_title">
-		<text>Radiation Geiger Sound Sources</text>
+		<text>Geiger clicks</text>
 	</string>
 	<string id="ui_mcm_rad_geiger_overhaul_snd_internal">
 		<text>Play for internal radiation</text>
 	</string>
 	<string id="ui_mcm_rad_geiger_overhaul_snd_internal_desc">
-		<text>Geiger clicks for your own irradiation (dose in the body). Off by default when GAMMA's geiger disabler (Oleh's Miscellaneous Sound Improvements, GAMMA 0.9.6) is installed.</text>
+		<text>Geiger clicks for your own irradiation (dose in the body). No effect while DAR integration is on and DAR is installed. Off by default when GAMMA's geiger disabler (Oleh's Miscellaneous Sound Improvements, GAMMA 0.9.6) is installed.</text>
 	</string>
 	<string id="ui_mcm_rad_geiger_overhaul_snd_external">
 		<text>Play for external radiation</text>
 	</string>
 	<string id="ui_mcm_rad_geiger_overhaul_snd_external_desc">
-		<text>Geiger clicks for surrounding radiation while you stand in a radiation field.</text>
+		<text>Geiger clicks for surrounding radiation while you stand in a radiation field. No effect while DAR integration is on and DAR is installed.</text>
 	</string>
 	<string id="ui_mcm_rad_geiger_overhaul_snd_slot_only">
 		<text>Only with geiger in detector slot</text>
@@ -74,9 +56,39 @@
 		<text>Film grain</text>
 	</string>
 	<string id="ui_mcm_rad_geiger_overhaul_film_grain_desc">
-		<text>Radiation film grain on screen. Strength follows your own dose and the radiation around you. Off by default. Has no visible effect with Grain RGB &amp; Psi Color Effects Remover installed.</text>
+		<text>Radiation film grain on screen. Strength follows your own dose and, at half strength, the radiation around you. Off by default. Has no visible effect with Grain RGB &amp; Psi Color Effects Remover installed.</text>
 	</string>
-	<string id="ui_mcm_lst_rad_geiger_overhaul_icon_geiger_no_msv">
-		<text>Only with geiger, no mSv</text>
+	<string id="ui_mcm_rad_geiger_overhaul_icon_title">
+		<text>HUD icon</text>
+	</string>
+	<string id="ui_mcm_rad_geiger_overhaul_hud_icon_show">
+		<text>Show radiation icon</text>
+	</string>
+	<string id="ui_mcm_rad_geiger_overhaul_hud_icon_show_desc">
+		<text>Radiation icon among the HUD status icons while you are irradiated. Its color changes at 350, 1000 and 2000 mSv. The two conditions below can be combined: every one you tick must be met.</text>
+	</string>
+	<string id="ui_mcm_rad_geiger_overhaul_hud_icon_geiger">
+		<text>Only with a charged geiger in the inventory</text>
+	</string>
+	<string id="ui_mcm_rad_geiger_overhaul_hud_icon_geiger_desc">
+		<text>The icon appears only while you carry a charged geiger counter, in the backpack or in the detector slot.</text>
+	</string>
+	<string id="ui_mcm_rad_geiger_overhaul_hud_icon_slot">
+		<text>Only with a charged geiger in the detector slot</text>
+	</string>
+	<string id="ui_mcm_rad_geiger_overhaul_hud_icon_slot_desc">
+		<text>The icon appears only while a charged geiger counter is in the detector slot. Stricter than the inventory condition, so with this on the other checkbox changes nothing.</text>
+	</string>
+	<string id="ui_mcm_rad_geiger_overhaul_hud_icon_msv">
+		<text>Show mSv above the icon</text>
+	</string>
+	<string id="ui_mcm_rad_geiger_overhaul_hud_icon_msv_desc">
+		<text>Your dose in mSv above the icon, whenever the icon is visible and you carry a charged geiger counter. Needs G_FLAT's Msv Above Radiation Icon (part of GAMMA).</text>
+	</string>
+	<string id="ui_mcm_rad_geiger_overhaul_tooltip_title">
+		<text>Inventory tooltip</text>
+	</string>
+	<string id="ui_mcm_rad_geiger_overhaul_screen_title">
+		<text>Screen effect</text>
 	</string>
 </string_table>

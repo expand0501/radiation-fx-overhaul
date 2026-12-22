@@ -14,7 +14,8 @@ radiation mod.
 - No radiation film grain on screen (can be brought back in MCM, with strength following the radiation).
 - Without a charged geiger counter the HUD radiation bar shows 0 and the inventory tooltip shows "???" instead of
   the dose.
-- Five modes for the HUD radiation icon, including "only with charged geiger".
+- HUD radiation icon with conditions you can combine: only with a charged geiger in the inventory, only with one in
+  the detector slot, with or without the mSv value.
 - Optional integration with DAR Dosimeter Enhanced (its dosimeter modes pick which clicks you hear).
 - Works with or without: DAR Dosimeter Enhanced, Grain RGB & Psi Color Effects Remover, G_FLAT's Msv Above Radiation
   Icon, G.A.M.M.A. Minimalist HUD, UI Rework G.A.M.M.A. Style.
@@ -56,7 +57,8 @@ do not use it commercially and keep the same license.
   вашей дозы и для радиации вокруг; по желанию — только со счётчиком в слоте детектора.
 - Никакой радиационной зернистости на экране (её можно вернуть в MCM, сила зависит от радиации).
 - Без заряженного счётчика полоска радиации на HUD показывает 0, а в подсказке инвентаря вместо дозы — «???».
-- Пять режимов иконки радиации на HUD, в том числе «только с заряженным счётчиком».
+- Условия показа иконки радиации на HUD, которые можно сочетать: только с заряженным счётчиком в инвентаре, только
+  со счётчиком в слоте детектора, со значением в мЗв или без него.
 - Необязательная поддержка DAR Dosimeter Enhanced (его режимы дозиметра выбирают, какие щелчки слышны).
 - Работает с этими модами и без них: DAR Dosimeter Enhanced, Grain RGB & Psi Color Effects Remover, G_FLAT's Msv
   Above Radiation Icon, G.A.M.M.A. Minimalist HUD, UI Rework G.A.M.M.A. Style.

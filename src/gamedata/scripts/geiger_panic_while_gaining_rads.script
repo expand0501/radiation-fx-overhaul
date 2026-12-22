@@ -3,9 +3,13 @@
 local EVENT_ID = "rad_geiger_overhaul_panic"
 local BURST = "burst"
 local RESET_MS = 5000
-local CLICKS_PER_MSV = 5
-local DOSE_SCALE = 3869
-local floor, random = math.floor, math.random
+-- GAMMA's 5 clicks per mSv queue more than one click per frame in almost any
+-- field, so all fields sounded the same. This rate follows the dose instead.
+local CLICKS_PER_MSV = 0.1
+local CLICK_GAP_MS = 66 -- at most ~15 clicks per second
+local MAX_PENDING = 3   -- clicks still owed when the dose stops rising
+local DOSE_SCALE = 3870 -- actor.radiation (0..1) -> mSv
+local random, min = math.random, math.min
 local time_global = time_global
 
 local radiation_fields = {
@@ -29,18 +33,22 @@ local radiation_fields = {
 
 local last_hit_time
 local previous_dose
-local clicks_left = 0
+local clicks_left = 0 -- fractions carry over to the next hit
+local next_click = 0
 
 local function play_pending_click()
 	local actor = db.actor
-	if clicks_left <= 0 or not (actor and actor:alive())
+	if clicks_left < 1 or not (actor and actor:alive())
 			or not zzz_rad_geiger_overhaul.external_click_allowed() then
 		clicks_left = 0
 		return true
 	end
+	local now = time_global()
+	if now < next_click then return false end
+	next_click = now + CLICK_GAP_MS
 	utils_obj.play_sound("detectors\\geiger_" .. random(8))
 	clicks_left = clicks_left - 1
-	return clicks_left == 0
+	return clicks_left < 1
 end
 
 local function actor_on_before_hit(hit)
@@ -52,15 +60,19 @@ local function actor_on_before_hit(hit)
 	end
 
 	local now = time_global()
-	local dose = floor(DOSE_SCALE * actor.radiation)
+	local dose = DOSE_SCALE * actor.radiation
 	local baseline = previous_dose
 	if not last_hit_time or now - last_hit_time > RESET_MS then
 		baseline = dose
+		clicks_left = 0
 	end
 	previous_dose = dose
 	last_hit_time = now
-	clicks_left = (dose - baseline) * CLICKS_PER_MSV
-	if clicks_left > 0 and zzz_rad_geiger_overhaul.external_click_allowed() then
+	if dose > baseline then
+		clicks_left = min(MAX_PENDING, clicks_left + (dose - baseline) * CLICKS_PER_MSV)
+	end
+	if clicks_left < 1 then return end
+	if zzz_rad_geiger_overhaul.external_click_allowed() then
 		CreateTimeEvent(EVENT_ID, BURST, 0, play_pending_click)
 	else
 		clicks_left = 0
@@ -71,6 +83,7 @@ local function reset_burst()
 	last_hit_time = nil
 	previous_dose = nil
 	clicks_left = 0
+	next_click = 0
 	RemoveTimeEvent(EVENT_ID, BURST)
 end
 

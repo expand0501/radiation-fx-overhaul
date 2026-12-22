@@ -10,24 +10,6 @@
 	<string id="ui_mcm_rad_geiger_overhaul_desc">
 		<text>Щелчки дозиметра и шкала радиации на HUD работают, только если в инвентаре есть заряженный дозиметр. Без зернистости от радиации (можно включить ниже). Подсказка в инвентаре скрывает точную дозу (настройка ниже).</text>
 	</string>
-	<string id="ui_mcm_rad_geiger_overhaul_hud_icon_mode">
-		<text>Значок радиации на HUD</text>
-	</string>
-	<string id="ui_mcm_rad_geiger_overhaul_hud_icon_mode_desc">
-		<text>Скрыт: значка радиации на HUD нет. Показан, мЗв с дозиметром: значок меняет цвет по уровню облучения, значение в мЗв над ним видно только с заряженным дозиметром. Показан, без мЗв: значок без значения. Только с дозиметром: без заряженного дозиметра значка нет, с ним видны значок и мЗв. Только с дозиметром, без мЗв: значок только с заряженным дозиметром, значение не показывается.</text>
-	</string>
-	<string id="ui_mcm_lst_rad_geiger_overhaul_icon_hidden">
-		<text>Скрыт</text>
-	</string>
-	<string id="ui_mcm_lst_rad_geiger_overhaul_icon_msv_geiger">
-		<text>Показан, мЗв с дозиметром</text>
-	</string>
-	<string id="ui_mcm_lst_rad_geiger_overhaul_icon_no_msv">
-		<text>Показан, без мЗв</text>
-	</string>
-	<string id="ui_mcm_lst_rad_geiger_overhaul_icon_geiger_only">
-		<text>Только с дозиметром</text>
-	</string>
 	<string id="ui_mcm_rad_geiger_overhaul_tooltip_mode">
 		<text>Подсказка радиации в инвентаре</text>
 	</string>
@@ -41,19 +23,19 @@
 		<text>Видна с дозиметром</text>
 	</string>
 	<string id="ui_mcm_rad_geiger_overhaul_sources_title">
-		<text>Источники щелчков дозиметра</text>
+		<text>Щелчки дозиметра</text>
 	</string>
 	<string id="ui_mcm_rad_geiger_overhaul_snd_internal">
 		<text>Щелчки от внутреннего облучения</text>
 	</string>
 	<string id="ui_mcm_rad_geiger_overhaul_snd_internal_desc">
-		<text>Щелчки дозиметра от собственного облучения (доза в организме). По умолчанию выключено, если установлен отключатель щелчков из GAMMA (Oleh's Miscellaneous Sound Improvements, GAMMA 0.9.6).</text>
+		<text>Щелчки дозиметра от собственного облучения (доза в организме). Не действует, если включена совместимость с DAR и DAR установлен. По умолчанию выключено, если установлен отключатель щелчков из GAMMA (Oleh's Miscellaneous Sound Improvements, GAMMA 0.9.6).</text>
 	</string>
 	<string id="ui_mcm_rad_geiger_overhaul_snd_external">
 		<text>Щелчки от внешней радиации</text>
 	</string>
 	<string id="ui_mcm_rad_geiger_overhaul_snd_external_desc">
-		<text>Щелчки дозиметра от радиации вокруг, пока вы в радиационном поле.</text>
+		<text>Щелчки дозиметра от радиации вокруг, пока вы в радиационном поле. Не действует, если включена совместимость с DAR и DAR установлен.</text>
 	</string>
 	<string id="ui_mcm_rad_geiger_overhaul_snd_slot_only">
 		<text>Только с дозиметром в слоте детектора</text>
@@ -74,9 +56,39 @@
 		<text>Зернистость</text>
 	</string>
 	<string id="ui_mcm_rad_geiger_overhaul_film_grain_desc">
-		<text>Зернистость на экране от радиации. Сила зависит от собственного облучения и радиации вокруг. По умолчанию выключена. С модом Grain RGB &amp; Psi Color Effects Remover эффекта не видно.</text>
+		<text>Зернистость на экране от радиации. Сила зависит от собственного облучения и, вполсилы, от радиации вокруг. По умолчанию выключена. С модом Grain RGB &amp; Psi Color Effects Remover эффекта не видно.</text>
 	</string>
-	<string id="ui_mcm_lst_rad_geiger_overhaul_icon_geiger_no_msv">
-		<text>Только с дозиметром, без мЗв</text>
+	<string id="ui_mcm_rad_geiger_overhaul_icon_title">
+		<text>Значок на HUD</text>
+	</string>
+	<string id="ui_mcm_rad_geiger_overhaul_hud_icon_show">
+		<text>Показывать значок радиации</text>
+	</string>
+	<string id="ui_mcm_rad_geiger_overhaul_hud_icon_show_desc">
+		<text>Значок радиации среди значков состояния на HUD, пока вы облучены. Цвет меняется при 350, 1000 и 2000 мЗв. Два условия ниже можно сочетать: должны выполняться все отмеченные.</text>
+	</string>
+	<string id="ui_mcm_rad_geiger_overhaul_hud_icon_geiger">
+		<text>Только с заряженным дозиметром в инвентаре</text>
+	</string>
+	<string id="ui_mcm_rad_geiger_overhaul_hud_icon_geiger_desc">
+		<text>Значок виден, только пока у вас есть заряженный дозиметр: в рюкзаке или в слоте детектора.</text>
+	</string>
+	<string id="ui_mcm_rad_geiger_overhaul_hud_icon_slot">
+		<text>Только с заряженным дозиметром в слоте детектора</text>
+	</string>
+	<string id="ui_mcm_rad_geiger_overhaul_hud_icon_slot_desc">
+		<text>Значок виден, только пока заряженный дозиметр в слоте детектора. Это строже условия с инвентарём, поэтому вместе с этой галочкой та ничего не меняет.</text>
+	</string>
+	<string id="ui_mcm_rad_geiger_overhaul_hud_icon_msv">
+		<text>Показывать мЗв над значком</text>
+	</string>
+	<string id="ui_mcm_rad_geiger_overhaul_hud_icon_msv_desc">
+		<text>Ваша доза в мЗв над значком, когда значок виден и у вас есть заряженный дозиметр. Нужен мод G_FLAT's Msv Above Radiation Icon (входит в GAMMA).</text>
+	</string>
+	<string id="ui_mcm_rad_geiger_overhaul_tooltip_title">
+		<text>Подсказка в инвентаре</text>
+	</string>
+	<string id="ui_mcm_rad_geiger_overhaul_screen_title">
+		<text>Эффект на экране</text>
 	</string>
 </string_table>
