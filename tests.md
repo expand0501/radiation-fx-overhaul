@@ -11,7 +11,7 @@
 
 Runner: `tools\autotest\mod\gamedata\scripts\zzz_claude_autotest_rad.script`, `run.ps1 -Suite rad` (flag `-clauderad=`,
 log `claude_autotest_rad.log`). Tests the **installed zip unchanged**: the mod has no debug log, so its module locals
-(options, caches, `geiger_snd`, `mrandom`, `level_get_env_rads`, the `base_*` originals of each wrapper) are read and
+(options, caches, `mrandom`, `level_get_env_rads`, the `base_*` originals of each wrapper) are read and
 replaced through the upvalues of its public functions and wrappers (`debug.getupvalue` / `setupvalue`, only functions
 whose source is `zzz_rad_geiger_overhaul`). Expected values come from the runner's own copy of the rules.
 Deterministic: `mrandom` stubbed (tick chance 100 %), sounds replaced by counters, environment radiation stubbed,

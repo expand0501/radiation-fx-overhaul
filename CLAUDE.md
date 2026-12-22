@@ -27,8 +27,9 @@ The version is part of the zip name (`Radiation_FX_Overhaul_by_Expand_<version>.
   350 / 1000 / 2000 mSv (fixed; GAMMA damage: `grok_progressive_rad_damages.script`).
 - Panic clicks: 0.1 per mSv, 66 ms gap (fixed). GAMMA's 5 per mSv gave one click per frame in almost any field.
 - Film grain: fields at half strength, no minimum (the 15 % minimum is for ticks only).
-- `detector_geiger2` (fatal-error mod) counts as a geiger. For the native field beep `item_device.device_geiger` is
-  swapped during the `CZone_Touch` call when it is the only counter; the manual dosimeter key still ignores it.
+- `detector_geiger2` (fatal-error mod) counts as a geiger. That mod already points `item_device.device_geiger` at it
+  (`zzzzzzzzzz_fatal_error_overrides.script`, `update_geiger`), so our swap in `call_zone_touch` is a harmless duplicate:
+  remove it in the next version.
 - HUD rad bar shows 0 without a charged geiger. Inventory tooltip dose: always hidden or
   "???" without a charged geiger.
 - GAMMA 0.9.6 (`dev2`) adds Oleh's `actor_effects_geiger_disabler.script` (empty `Update_Rad`, loads before us).
@@ -51,5 +52,8 @@ Plan and what stays manual: `tests.md`. Suite: `tools\autotest\run.ps1 -Suite ra
   grain, SidHUD bar, icon modes, G_FLAT, tooltip modes, live MCM apply + delayed re-apply, no MCM, real dose with real sounds
   (0 ticks without geiger, 9 in 27 updates with a charged one, 0 with an empty battery), DAR mode save/load. Found no mod bug.
   Runner fix during the run (test bug, verified): a check text with "result" was counted as a RESULT line by run.ps1 (case-insensitive `-like`).
-- 2.2.0: runner updated (icon checkboxes, color stages, grain, defaults); not run yet. Panic click rate has no scenario.
+- 2026-12-22, 2.2.0 (live link), profile `Claude Test`, save `claude_test`, Quark: **13 of 13 PASS** over runs `20261222-185818`
+  (9 PASS, 4 FAIL, all runner faults) + `20261222-190558` (those 4 + `geiger_check` after the runner fix). No Lua error of the mod.
+  Runner faults: it read the sound table removed in 2.1.5; Hardcore Saves blocked the save of `dar_save` (now off in memory,
+  and the save file must change). Panic click rate: offline tests `tests\unit\panic_test.lua`, 3 PASS.
 - Not run in profile `G.A.M.M.A` yet. Not tested by Expand by ear/eye (see `tests.md`, "Not automated").
