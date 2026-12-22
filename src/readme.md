@@ -1,4 +1,4 @@
-**Radiation FX Overhaul by Expand 2.2.0**
+**Radiation FX Overhaul by Expand 2.2.1**
 
 For S.T.A.L.K.E.R. Anomaly G.A.M.M.A. Author: Expand
 
@@ -29,7 +29,7 @@ Standalone: needs no other radiation mod.
    - Only with a charged geiger in the detector slot (default off; stricter than the inventory condition)
    - Show mSv above the icon (default on): G_FLAT's "Msv Above Radiation Icon" (part of base G.A.M.M.A.) writes the dose above the visible icon while you carry a charged geiger counter
    The icon color changes at 350 mSv (coughing starts), 1000 mSv (clear health loss) and 2000 mSv (death within half a minute).
-   Updating from 2.2.0 or older: the old icon list is gone, so set the icon once again if you had changed it.
+   Updating from 2.1.5 or older: the old icon list is gone, so set the icon once again if you had changed it.
 
 Not touched: Wearable Devices, the dosimeter self-scan from DAR Dosimeter Enhanced, item stats (smokes, drinks).
 

@@ -29,7 +29,7 @@ The version is part of the zip name (`Radiation_FX_Overhaul_by_Expand_<version>.
 - Film grain: fields at half strength, no minimum (the 15 % minimum is for ticks only).
 - `detector_geiger2` (fatal-error mod) counts as a geiger. That mod already points `item_device.device_geiger` at it
   (`zzzzzzzzzz_fatal_error_overrides.script`, `update_geiger`), so our swap in `call_zone_touch` is a harmless duplicate:
-  remove it in the next version.
+  remove it with the next script change.
 - HUD rad bar shows 0 without a charged geiger. Inventory tooltip dose: always hidden or
   "???" without a charged geiger.
 - GAMMA 0.9.6 (`dev2`) adds Oleh's `actor_effects_geiger_disabler.script` (empty `Update_Rad`, loads before us).
