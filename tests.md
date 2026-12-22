@@ -43,5 +43,7 @@ UNCLEAR: DAR not installed (`dar_save`, DAR rows), SidHUD / UI Rework / G_FLAT m
 - Real radiation fields: zone clicks heard / silent per mode (gate is tested with a stub base).
 - Film grain look; no grain with the default settings.
 - HUD looks: icon colors, mSv number above the icon, SidHUD bar.
+- 2.3.0 `hud_bar_slot` (not run): irradiated, charged geiger in the backpack - off: bar filled; on: bar empty; move it to
+  the detector slot: bar fills; empty battery: bar empty. MCM page shows both names and hints in English and Russian.
 - Inventory tooltip as shown on screen.
 - DAR self-scan clicks (played by DAR itself).

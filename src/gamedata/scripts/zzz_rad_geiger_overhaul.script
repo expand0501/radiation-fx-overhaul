@@ -1,5 +1,5 @@
 --------------------------------------------------------------------------------
--- Radiation FX Overhaul by Expand  v2.2.1  (for G.A.M.M.A.)
+-- Radiation FX Overhaul by Expand  v2.3.0  (for G.A.M.M.A.)
 --
 -- Standalone, no other radiation mod required:
 -- 1. Geiger ticks only with a charged geiger counter anywhere in the inventory.
@@ -9,7 +9,7 @@
 --    and radioactive zone post-process via DLTX). MCM "Film grain" (off by
 --    default) brings radiation.ppe back, scaled by own dose and radiation fields.
 -- 3. SidHUD radiation bar (G.A.M.M.A. Minimalist HUD) shows 0 without a
---    charged geiger counter.
+--    charged geiger counter; MCM: without one in the detector slot.
 -- 4. Inventory radiation tooltip (UI Rework): exact mSv dose removed always,
 --    or shown as "???" only without a charged geiger counter (MCM).
 -- 5. HUD radiation status icon (MCM checkboxes): shown or not; only with a
@@ -42,6 +42,7 @@ local defaults = {
 	hud_icon_geiger = false, -- only with a charged geiger in the inventory
 	hud_icon_slot   = false, -- only with a charged geiger in the detector slot
 	hud_icon_msv    = true,  -- mSv above the visible icon, only with a charged geiger in the inventory
+	hud_bar_slot    = false, -- SidHUD radiation bar only with a charged geiger in the detector slot
 	snd_internal  = true,  -- geiger ticks for the player's own irradiation
 	snd_external  = true,  -- geiger ticks for surrounding (environment) radiation
 	snd_slot_only = false, -- ticks only when the charged geiger is in the detector slot
@@ -54,6 +55,7 @@ local hud_icon_show = defaults.hud_icon_show
 local hud_icon_geiger = defaults.hud_icon_geiger
 local hud_icon_slot = defaults.hud_icon_slot
 local hud_icon_msv = defaults.hud_icon_msv
+local hud_bar_slot = defaults.hud_bar_slot
 local snd_internal = defaults.snd_internal
 local snd_external = defaults.snd_external
 local snd_slot_only = defaults.snd_slot_only
@@ -476,7 +478,8 @@ local function patch_sidhud()
 	local base_update = ui_sidhud_mcm.UISidHud.Update
 	function ui_sidhud_mcm.UISidHud:Update(force, ...)
 		local res = base_update(self, force, ...)
-		if self.radhealthbar and not has_charged_geiger() then
+		local has_geiger = hud_bar_slot and has_charged_geiger_in_slot or has_charged_geiger
+		if self.radhealthbar and not has_geiger() then
 			self.radhealthbar:SetProgressPos(0)
 		end
 		return res
@@ -618,6 +621,7 @@ local function apply_options()
 	hud_icon_geiger = get_config("hud_icon_geiger") and true or false
 	hud_icon_slot = get_config("hud_icon_slot") and true or false
 	hud_icon_msv = get_config("hud_icon_msv") and true or false
+	hud_bar_slot = get_config("hud_bar_slot") and true or false
 	snd_internal = get_config("snd_internal") and true or false
 	snd_external = get_config("snd_external") and true or false
 	snd_slot_only = get_config("snd_slot_only") and true or false

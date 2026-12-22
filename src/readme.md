@@ -1,4 +1,4 @@
-**Radiation FX Overhaul by Expand 2.2.1**
+**Radiation FX Overhaul by Expand 2.3.0**
 
 For S.T.A.L.K.E.R. Anomaly G.A.M.M.A. Author: Expand
 
@@ -18,7 +18,7 @@ Standalone: needs no other radiation mod.
    GAMMA's panic clicks while gaining dose are slowed down (0.1 per mSv gained, at most about 15 per second), so stronger fields sound stronger. They and native field beeps follow the external click rules. Muting field beeps through these rules also prevents their battery drain. The manual dosimeter key still gives its usual confirmation.
 2. No radiation grain on screen (vanilla radiation effect and radioactive zone post-process).
    MCM "Film grain" (off by default): brings back the radiation film grain; its strength follows your own dose and, at half strength, the radiation around you. With Grain RGB & Psi Color Effects Remover installed the grain is invisible, because that mod blanks the effect.
-3. The HUD radiation bar (SidHUD bar from G.A.M.M.A. Minimalist HUD) shows 0 without a charged geiger counter.
+3. The HUD radiation bar (SidHUD bar from G.A.M.M.A. Minimalist HUD) shows 0 without a charged geiger counter. MCM "Only with a charged geiger in the detector slot" (default off): it shows your dose only with the counter in the slot.
 4. Inventory (UI Rework G.A.M.M.A. Style): the radiation icon still lights up and its tooltip still opens. MCM option for the dose line:
    - Always hidden: the dose is removed from the tooltip (the radiation removal rate of your gear stays)
    - Shown only with charged geiger (default): "???" without a charged geiger counter, the real mSv value with one

@@ -85,6 +85,15 @@
 	<string id="ui_mcm_rad_geiger_overhaul_hud_icon_msv_desc">
 		<text>Your dose in mSv above the icon, whenever the icon is visible and you carry a charged geiger counter. Needs G_FLAT's Msv Above Radiation Icon (part of GAMMA).</text>
 	</string>
+	<string id="ui_mcm_rad_geiger_overhaul_bar_title">
+		<text>HUD radiation bar</text>
+	</string>
+	<string id="ui_mcm_rad_geiger_overhaul_hud_bar_slot">
+		<text>Only with a charged geiger in the detector slot</text>
+	</string>
+	<string id="ui_mcm_rad_geiger_overhaul_hud_bar_slot_desc">
+		<text>On: the radiation bar over the health bar shows your dose only while a charged geiger counter is in the detector slot. Off: a charged geiger anywhere in the inventory is enough. Needs "Radiation Exposure Bar" on in SidHUD Options (G.A.M.M.A. Minimalist HUD).</text>
+	</string>
 	<string id="ui_mcm_rad_geiger_overhaul_tooltip_title">
 		<text>Inventory tooltip</text>
 	</string>

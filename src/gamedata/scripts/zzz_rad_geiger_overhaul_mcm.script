@@ -16,6 +16,8 @@ function on_mcm_load()
 			{ id = "hud_icon_geiger", type = "check", val = 1, def = def("hud_icon_geiger") },
 			{ id = "hud_icon_slot", type = "check", val = 1, def = def("hud_icon_slot") },
 			{ id = "hud_icon_msv", type = "check", val = 1, def = def("hud_icon_msv") },
+			{ id = "bar_title", type = "title", text = "ui_mcm_rad_geiger_overhaul_bar_title", align = "l", clr = {255, 200, 200, 200} },
+			{ id = "hud_bar_slot", type = "check", val = 1, def = def("hud_bar_slot") },
 			{ id = "sources_title", type = "title", text = "ui_mcm_rad_geiger_overhaul_sources_title", align = "l", clr = {255, 200, 200, 200} },
 			{ id = "dar_integration", type = "check", val = 1, def = def("dar_integration") },
 			{ id = "snd_internal", type = "check", val = 1, def = def("snd_internal") },

@@ -30,7 +30,8 @@ The version is part of the zip name (`Radiation_FX_Overhaul_by_Expand_<version>.
 - `detector_geiger2` (fatal-error mod) counts as a geiger. That mod already points `item_device.device_geiger` at it
   (`zzzzzzzzzz_fatal_error_overrides.script`, `update_geiger`), so our swap in `call_zone_touch` is a harmless duplicate:
   remove it with the next script change.
-- HUD rad bar shows 0 without a charged geiger. Inventory tooltip dose: always hidden or
+- HUD rad bar shows 0 without a charged geiger (2.3.0: MCM `hud_bar_slot`, default off = inventory is enough; on =
+  detector slot only). Inventory tooltip dose: always hidden or
   "???" without a charged geiger.
 - GAMMA 0.9.6 (`dev2`) adds Oleh's `actor_effects_geiger_disabler.script` (empty `Update_Rad`, loads before us).
   Our `Update_Rad` still wins; with the disabler present `snd_internal` defaults to off (`get_default`, read lazily

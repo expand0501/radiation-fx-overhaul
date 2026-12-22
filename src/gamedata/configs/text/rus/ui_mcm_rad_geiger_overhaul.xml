@@ -85,6 +85,15 @@
 	<string id="ui_mcm_rad_geiger_overhaul_hud_icon_msv_desc">
 		<text>Ваша доза в мЗв над значком, когда значок виден и у вас есть заряженный дозиметр. Нужен мод G_FLAT's Msv Above Radiation Icon (входит в GAMMA).</text>
 	</string>
+	<string id="ui_mcm_rad_geiger_overhaul_bar_title">
+		<text>Полоска радиации на HUD</text>
+	</string>
+	<string id="ui_mcm_rad_geiger_overhaul_hud_bar_slot">
+		<text>Только с заряженным счётчиком в слоте детектора</text>
+	</string>
+	<string id="ui_mcm_rad_geiger_overhaul_hud_bar_slot_desc">
+		<text>Вкл.: полоска радиации поверх полоски здоровья показывает дозу, только пока заряженный счётчик Гейгера находится в слоте детектора. Выкл.: достаточно заряженного счётчика в инвентаре. Нужна включённая полоска радиации в настройках SidHUD (G.A.M.M.A. Minimalist HUD).</text>
+	</string>
 	<string id="ui_mcm_rad_geiger_overhaul_tooltip_title">
 		<text>Подсказка в инвентаре</text>
 	</string>
