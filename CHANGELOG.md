@@ -17,3 +17,5 @@ Earlier builds were named RadiationGeigerOverhaul_GAMMA (1.3.1, 1.3.2, 1.3.3, 1.
   Tested automatically 2026-12-22 (profile Claude Test, runs 20261222-185818 + 20261222-190558): 13 of 13 scenarios PASS, no Lua errors of the mod; 3 offline tests PASS.
 - 2.2.1: readme fix - the note about the reset HUD icon setting applies when updating from 2.1.5 or older (it said 2.2.0). No script changes.
 - 2.3.0: new MCM checkbox "HUD radiation bar: only with a charged geiger in the detector slot" (default off): the SidHUD radiation bar then shows your dose only with the counter in the slot.
+- 2.3.1: fix - with DAR Dosimeter Enhanced in simple mode, changing any option silenced the environment clicks (DAR resets the dosimeter mode; it is now put back). Removed the duplicate upgraded-dosimeter swap on field touches. A log line warns when another mod's panic-click script wins. Tooltip errors are logged once. Texts: GAMMA's geiger disabler is part of 0.9.5.1, not only 0.9.6.
+  Tested automatically 2026-12-24 (profile Claude Test, runs 20261224-054547 + 20261224-055236): 13 of 13 scenarios PASS, no Lua errors of the mod; 6 offline tests PASS.

@@ -1,4 +1,4 @@
-**Radiation FX Overhaul by Expand 2.3.0**
+**Radiation FX Overhaul by Expand 2.3.1**
 
 For S.T.A.L.K.E.R. Anomaly G.A.M.M.A. Author: Expand
 
@@ -8,7 +8,7 @@ Standalone: needs no other radiation mod.
 1. Geiger ticks play only when you carry a geiger counter (anywhere in the inventory) whose battery has charge. Without one there are no clicks, even when irradiated (replaces "No geiger sound in my head").
    The upgraded dosimeter of the fatal-error mod (`detector_geiger2`) counts as a geiger counter too.
    Geiger clicks (MCM):
-   - Play for internal radiation (default on; default off when GAMMA 0.9.6's geiger disabler from Oleh's Miscellaneous Sound Improvements is installed, because this mod takes over the function that mod empties): clicks for your own dose
+   - Play for internal radiation (default on; default off when the geiger disabler from Oleh's Miscellaneous Sound Improvements is installed, as in up-to-date GAMMA 0.9.5.1 and later, because this mod takes over the function that mod empties): clicks for your own dose
    - Play for external radiation (default on): clicks while you stand in a radiation field
    - Only with geiger in detector slot (default off): the charged geiger must be in the detector slot (sound only)
    - DAR Dosimeter Enhanced integration (default on, used only if DAR is installed): overrides internal/external.

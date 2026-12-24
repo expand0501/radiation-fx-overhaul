@@ -20,7 +20,8 @@ The version is part of the zip name (`Radiation_FX_Overhaul_by_Expand_<version>.
   G_FLAT's Msv Above Radiation Icon, G.A.M.M.A. Minimalist HUD, UI Rework G.A.M.M.A. Style.
 - Geiger ticks only with a geiger counter with a charged battery anywhere in the inventory.
   MCM "Geiger clicks": DAR integration / internal / external / only in detector slot. "Only in hand" was dropped.
-- Optional DAR Dosimeter Enhanced integration (MCM toggle, no dependency); when enabled, the mod saves DAR's simple-mode selection.
+- Optional DAR Dosimeter Enhanced integration (MCM toggle, no dependency); when enabled, the mod saves DAR's simple-mode selection
+  and puts it back after option changes (DAR resets it).
 - No radiation grain (optional film grain in MCM, off by default).
 - HUD icon (2.2.0): checkboxes `hud_icon_show` / `_geiger` / `_slot` / `_msv`; all ticked conditions must be met (AND), slot is
   stricter than inventory, mSv also needs a charged geiger. The old `hud_icon_mode` value is not migrated. Color stages
@@ -28,12 +29,11 @@ The version is part of the zip name (`Radiation_FX_Overhaul_by_Expand_<version>.
 - Panic clicks: 0.1 per mSv, 66 ms gap (fixed). GAMMA's 5 per mSv gave one click per frame in almost any field.
 - Film grain: fields at half strength, no minimum (the 15 % minimum is for ticks only).
 - `detector_geiger2` (fatal-error mod) counts as a geiger. That mod already points `item_device.device_geiger` at it
-  (`zzzzzzzzzz_fatal_error_overrides.script`, `update_geiger`), so our swap in `call_zone_touch` is a harmless duplicate:
-  remove it with the next script change.
+  (`zzzzzzzzzz_fatal_error_overrides.script`, `update_geiger`), so we do not (2.3.1 removed our swap).
 - HUD rad bar shows 0 without a charged geiger (2.3.0: MCM `hud_bar_slot`, default off = inventory is enough; on =
   detector slot only). Inventory tooltip dose: always hidden or
   "???" without a charged geiger.
-- GAMMA 0.9.6 (`dev2`) adds Oleh's `actor_effects_geiger_disabler.script` (empty `Update_Rad`, loads before us).
+- GAMMA 0.9.5.1 (`main`) and `dev2` ship Oleh's `actor_effects_geiger_disabler.script` (empty `Update_Rad`, loads before us).
   Our `Update_Rad` still wins; with the disabler present `snd_internal` defaults to off (`get_default`, read lazily
   because MCM may build its menu before `on_game_start`). A saved MCM value and DAR's contamination mode still win.
 - Vanilla option `video/player/radiation_effect` off = no ticks and no film grain (as vanilla `Update_Rad`).
@@ -57,4 +57,6 @@ Plan and what stays manual: `tests.md`. Suite: `tools\autotest\run.ps1 -Suite ra
   (9 PASS, 4 FAIL, all runner faults) + `20261222-190558` (those 4 + `geiger_check` after the runner fix). No Lua error of the mod.
   Runner faults: it read the sound table removed in 2.1.5; Hardcore Saves blocked the save of `dar_save` (now off in memory,
   and the save file must change). Panic click rate: offline tests `tests\unit\panic_test.lua`, 3 PASS.
+- 2026-12-24, 2.3.1 (live link), profile `Claude Test`, save `claude_test`, Quark: **13 of 13 PASS** over runs `20261224-054547`
+  (12 PASS; `basics` FAIL from outdated runner checks) + `20261224-055236` (`basics` after the runner fix).
 - Not run in profile `G.A.M.M.A` yet. Not tested by Expand by ear/eye (see `tests.md`, "Not automated").

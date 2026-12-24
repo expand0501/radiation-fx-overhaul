@@ -1,5 +1,5 @@
 --------------------------------------------------------------------------------
--- Radiation FX Overhaul by Expand  v2.3.0  (for G.A.M.M.A.)
+-- Radiation FX Overhaul by Expand  v2.3.1  (for G.A.M.M.A.)
 --
 -- Standalone, no other radiation mod required:
 -- 1. Geiger ticks only with a charged geiger counter anywhere in the inventory.
@@ -65,7 +65,7 @@ local tooltip_mode = defaults.tooltip_mode
 -- game option Options > Video > Player > "Radiation effect"; off = no ticks, no grain (as vanilla)
 local game_rad_effect = true
 
--- GAMMA 0.9.6 (Oleh's Miscellaneous Sound Improvements) empties Update_Rad to
+-- GAMMA (0.9.5.1 and later: Oleh's Miscellaneous Sound Improvements) empties Update_Rad to
 -- remove the ticks for the player's own dose. Our Update_Rad replaces it, so
 -- that choice becomes our default; the MCM checkbox can turn them back on.
 -- Checked lazily: MCM may ask for defaults in the main menu, before on_game_start.
@@ -223,9 +223,9 @@ local has_silent = false
 local has_arszi_rad = false
 local dar_simple = false -- DAR MCM "simple mode", refreshed on option change
 
-local function dar_installed()
-	return has_dar
-end
+-- DAR resets the mode to player contamination on any option change (simple mode)
+local dar_mode_seen = nil -- mode at the last tick update
+local dar_mode_kept = nil -- mode to put back after an option change
 
 local function refresh_dar_simple()
 	if not has_dar then dar_simple = false return end
@@ -236,14 +236,10 @@ local function refresh_dar_simple()
 	dar_simple = ok and v and true or false
 end
 
-local function dar_simple_mode()
-	return dar_simple
-end
-
 -- returns play_external, play_internal
 local function get_sound_sources()
-	if dar_integration and dar_installed() then
-		if dar_simple_mode() then
+	if dar_integration and has_dar then
+		if dar_simple then
 			if item_device.dosimeter_env_rads_mode == false then
 				return false, true -- player contamination mode
 			end
@@ -318,9 +314,13 @@ local function patch_actor_effects()
 	end
 
 	-- called by actor_effects at the vanilla rate; replaces the vanilla
-	-- radiation screen effect and ticks (and GAMMA 0.9.6's empty geiger
+	-- radiation screen effect and ticks (and GAMMA's empty geiger
 	-- disabler, which loads earlier)
 	our_update_rad = function(actor)
+		if dar_simple and dar_mode_kept == nil then
+			dar_mode_seen = item_device.dosimeter_env_rads_mode
+		end
+
 		-- surrounding radiation is computed at most once per update, only when needed
 		local env = nil
 		if film_grain and game_rad_effect then
@@ -422,25 +422,6 @@ local function gate_zone_touch(obj, allowed, ...)
 	return allowed, ...
 end
 
-local function restore_geiger_section(stock, ...)
-	item_device.device_geiger = stock
-	return ...
-end
-
--- item_device looks only for its device_geiger section and mutes the field when
--- the player has none: name the upgraded dosimeter there for this one call when
--- it is the only counter carried.
-local function call_zone_touch(base, obj, ...)
-	local actor = db.actor
-	if not (geiger_secs[UPGRADED_GEIGER] and item_device and actor and obj and is_rad_zone(obj))
-			or actor:object(geiger_sec) or not actor:object(UPGRADED_GEIGER) then
-		return base(obj, ...)
-	end
-	local stock = item_device.device_geiger
-	item_device.device_geiger = UPGRADED_GEIGER
-	return restore_geiger_section(stock, base(obj, ...))
-end
-
 local zone_touch_patched = false
 local function patch_zone_touch()
 	if zone_touch_patched then return end
@@ -450,7 +431,7 @@ local function patch_zone_touch()
 		return
 	end
 	_G.CZone_Touch = function(obj, ...)
-		return gate_zone_touch(obj, call_zone_touch(base_zone_touch, obj, ...))
+		return gate_zone_touch(obj, base_zone_touch(obj, ...))
 	end
 	zone_touch_patched = true
 	log("CZone_Touch patched (radiation field clicks follow the environment click rules)")
@@ -491,6 +472,7 @@ end
 -- Inventory radiation tooltip: hide exact mSv dose
 --------------------------------------------------------------------------------
 local masking_radia_tooltip = false
+local tooltip_error_logged = false -- SetStatDescr runs every frame under the cursor
 
 local function patch_inventory_tooltip()
 	local cls = ui_inventory and ui_inventory.UIInventory
@@ -505,7 +487,10 @@ local function patch_inventory_tooltip()
 		local ok, res = pcall(base_set, self, name, main_st)
 		masking_radia_tooltip = false
 		if not ok then
-			log("SetStatDescr error: %s", tostring(res))
+			if not tooltip_error_logged then
+				tooltip_error_logged = true
+				log("SetStatDescr error: %s", tostring(res))
+			end
 			return
 		end
 		return res
@@ -536,7 +521,7 @@ local saved_rad_indicator = nil
 
 -- icon color stages by dose, set to GAMMA's radiation damage: coughing from
 -- 350 mSv, clear health loss from 1000, death within half a minute from 2000
-local MSV_PER_RADIATION = 3870 -- actor.radiation (0..1) -> mSv, as the dosimeter shows it
+MSV_PER_RADIATION = 3870 -- actor.radiation (0..1) -> mSv, as the dosimeter shows it (also used by the panic clicks)
 local STAGE_2 = 350 / MSV_PER_RADIATION
 local STAGE_3 = 1000 / MSV_PER_RADIATION
 local STAGE_4 = 2000 / MSV_PER_RADIATION
@@ -645,14 +630,25 @@ end
 
 local function reapply_options()
 	apply_options()
+	if dar_mode_kept ~= nil then
+		if dar_integration and dar_simple then
+			item_device.dosimeter_env_rads_mode = dar_mode_kept
+		end
+		dar_mode_kept = nil
+	end
 	return true
 end
 
 function on_option_change()
+	local had_dar_mode = dar_integration and dar_simple -- before the change
+	if not had_dar_mode then dar_mode_seen = nil end -- stale from before it was switched off
 	apply_options()
 	-- callback order is not guaranteed: re-read once more shortly after, so a
 	-- stale value from an MCM read cache (e.g. DOGMA perf) cannot stick
 	if db.actor then
+		if had_dar_mode and dar_mode_kept == nil then
+			dar_mode_kept = dar_mode_seen
+		end
 		CreateTimeEvent(MOD, "reapply_options", 0.2, reapply_options)
 	end
 end
@@ -662,7 +658,6 @@ end
 --------------------------------------------------------------------------------
 -- Callbacks
 --------------------------------------------------------------------------------
---------------------------------------------------------------------------------
 -- Save / restore the DAR dosimeter mode (DAR simple mode only)
 -- Stores one boolean in this mod's own save data table; ignored if the mod
 -- or DAR is removed later.
@@ -671,10 +666,15 @@ local saved_dar_env = nil
 local SAVE_VERSION = 1
 
 local function save_state(m_data)
-	if dar_integration and dar_installed() and dar_simple_mode() and item_device.dosimeter_env_rads_mode ~= nil then
+	local mode = nil
+	if dar_integration and dar_simple then
+		mode = dar_mode_kept -- saved from the menu before the delayed restore
+		if mode == nil then mode = item_device.dosimeter_env_rads_mode end
+	end
+	if mode ~= nil then
 		m_data.rad_geiger_overhaul = {
 			version = SAVE_VERSION,
-			dar_env = item_device.dosimeter_env_rads_mode and true or false,
+			dar_env = mode and true or false,
 		}
 	else
 		-- The save manager reuses the table populated on load.
@@ -692,7 +692,7 @@ local function load_state(m_data)
 end
 
 local function restore_dar_mode()
-	if not (dar_integration and dar_installed() and dar_simple_mode()) then return end
+	if not (dar_integration and dar_simple) then return end
 	-- DAR leaves the mode alone on first update in simple mode.
 	-- A save without a mode starts in contamination, the device's default.
 	item_device.dosimeter_env_rads_mode = saved_dar_env == true
@@ -703,6 +703,7 @@ end
 
 local function actor_on_first_update()
 	reset_geiger_cache()
+	dar_mode_seen, dar_mode_kept = nil, nil
 	apply_options()
 	restore_dar_mode()
 	ppe_removed = false
@@ -751,6 +752,9 @@ function on_game_start()
 	patch_sidhud()
 	patch_inventory_tooltip()
 	patch_status_icon()
+	if not (geiger_panic_while_gaining_rads and geiger_panic_while_gaining_rads.IS_RADIATION_FX) then
+		log("geiger_panic_while_gaining_rads.script of another mod wins - panic clicks ignore these settings; give this mod higher MO2 priority")
+	end
 
 	RegisterScriptCallback("actor_on_first_update", actor_on_first_update)
 	RegisterScriptCallback("save_state", save_state)

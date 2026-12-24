@@ -1,5 +1,6 @@
 -- Compatibility replacement for GAMMA's "Geiger panic while gaining rads"
 -- by Scrunkly, also shipped in Jack Harris's Anti Lag.
+IS_RADIATION_FX = true -- zzz_rad_geiger_overhaul checks that this copy wins
 local EVENT_ID = "rad_geiger_overhaul_panic"
 local BURST = "burst"
 local RESET_MS = 5000
@@ -8,7 +9,6 @@ local RESET_MS = 5000
 local CLICKS_PER_MSV = 0.1
 local CLICK_GAP_MS = 66 -- at most ~15 clicks per second
 local MAX_PENDING = 3   -- clicks still owed when the dose stops rising
-local DOSE_SCALE = 3870 -- actor.radiation (0..1) -> mSv
 local random, min = math.random, math.min
 local time_global = time_global
 
@@ -60,7 +60,7 @@ local function actor_on_before_hit(hit)
 	end
 
 	local now = time_global()
-	local dose = DOSE_SCALE * actor.radiation
+	local dose = zzz_rad_geiger_overhaul.MSV_PER_RADIATION * actor.radiation
 	local baseline = previous_dose
 	if not last_hit_time or now - last_hit_time > RESET_MS then
 		baseline = dose

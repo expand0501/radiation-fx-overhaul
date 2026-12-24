@@ -12,7 +12,7 @@ local function walk(power, sec, allowed)
 		db = { actor = actor },
 		load_var = function() return false end,
 		utils_obj = { play_sound = function() clicks = clicks + 1 end },
-		zzz_rad_geiger_overhaul = { external_click_allowed = function() return allowed end },
+		zzz_rad_geiger_overhaul = { MSV_PER_RADIATION = 3870, external_click_allowed = function() return allowed end },
 		RegisterScriptCallback = function(name, f) cbs[name] = f end,
 		CreateTimeEvent = function(_, _, _, f) event = event or f end,
 		RemoveTimeEvent = function() event = nil end,
