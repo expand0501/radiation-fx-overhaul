@@ -1,4 +1,4 @@
-**Radiation FX Overhaul by Expand 2.3.1**
+**Radiation FX Overhaul by Expand 2.4.0**
 
 For S.T.A.L.K.E.R. Anomaly G.A.M.M.A. Author: Expand
 
@@ -30,6 +30,7 @@ Standalone: needs no other radiation mod.
    - Show mSv above the icon (default on): G_FLAT's "Msv Above Radiation Icon" (part of base G.A.M.M.A.) writes the dose above the visible icon while you carry a charged geiger counter
    The icon color changes at 350 mSv (coughing starts), 1000 mSv (clear health loss) and 2000 mSv (death within half a minute).
    Updating from 2.1.5 or older: the old icon list is gone, so set the icon once again if you had changed it.
+6. New game: the Geiger counter can be picked in the starting loadout screen (100 points, every faction and economy difficulty). Needs GAMMA's Starting Loadouts. If you use my "Geiger Counter Starting Loadout", you can disable it.
 
 Not touched: Wearable Devices, the dosimeter self-scan from DAR Dosimeter Enhanced, item stats (smokes, drinks).
 

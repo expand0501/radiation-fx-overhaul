@@ -15,6 +15,8 @@ The version is part of the zip name (`Radiation_FX_Overhaul_by_Expand_<version>.
 `src/readme.md` title, header line of `zzz_rad_geiger_overhaul.script`.
 
 ## Decisions (keep)
+- Starting loadout pick (2.4.0, from `mods\geiger-starting-loadout`): DLTX `![shared] detector_geiger = true,1,100` in
+  `configs/items/settings/mod_new_game_loadouts_expand_geiger.ltx`; no FOMOD, no MCM (Expand, 2026-12-25).
 - Replaces "Radiation_Overhaul - Silent Radiation" and "No geiger sound in my head".
   Must work with or without: Grain RGB & Psi Color Effects Remover, DAR Dosimeter Enhanced,
   G_FLAT's Msv Above Radiation Icon, G.A.M.M.A. Minimalist HUD, UI Rework G.A.M.M.A. Style.

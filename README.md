@@ -17,6 +17,7 @@ radiation mod.
 - HUD radiation icon with conditions you can combine: only with a charged geiger in the inventory, only with one in
   the detector slot, with or without the mSv value.
 - Optional integration with DAR Dosimeter Enhanced (its dosimeter modes pick which clicks you hear).
+- New game: the Geiger counter can be picked in the starting loadout (100 points).
 - Works with or without: DAR Dosimeter Enhanced, Grain RGB & Psi Color Effects Remover, G_FLAT's Msv Above Radiation
   Icon, G.A.M.M.A. Minimalist HUD, UI Rework G.A.M.M.A. Style.
 
@@ -61,6 +62,7 @@ do not use it commercially and keep the same license.
 - Условия показа иконки радиации на HUD, которые можно сочетать: только с заряженным счётчиком в инвентаре, только
   со счётчиком в слоте детектора, со значением в мЗв или без него.
 - Необязательная поддержка DAR Dosimeter Enhanced (его режимы дозиметра выбирают, какие щелчки слышны).
+- Новая игра: счётчик Гейгера можно взять в стартовом снаряжении (100 очков).
 - Работает с этими модами и без них: DAR Dosimeter Enhanced, Grain RGB & Psi Color Effects Remover, G_FLAT's Msv
   Above Radiation Icon, G.A.M.M.A. Minimalist HUD, UI Rework G.A.M.M.A. Style.
 
